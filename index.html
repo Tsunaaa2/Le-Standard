@@ -307,6 +307,17 @@ th{background:var(--card2)}
 .ctx{margin:10px 0;padding:10px 14px;border-radius:14px;background:#1f2a4a;box-shadow:inset 0 0 0 1px #5ee6d055}
 .ctx summary{cursor:pointer;font-weight:800;color:#5ee6d0;list-style:none}.ctx summary::-webkit-details-marker{display:none}
 .ctx p,.ctx li{font-size:14px;line-height:1.45}.ctx p{margin:8px 0}
+
+.itab{margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.itab::-webkit-scrollbar{display:none}.itab .chip{flex:none}.itab .chip{font-weight:800}
+h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
+.metas{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}.metas::-webkit-scrollbar{display:none}
+.mt{flex:none;width:150px;text-align:left;border:0;border-radius:16px;padding:12px;background:#1c1740;color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff1f}
+.mt i{font-style:normal;font-size:24px;display:block}.mt b{display:block;font-size:13px;margin:4px 0 2px;line-height:1.2}.mt small{font-size:11px;color:#cfc6ff;display:block;line-height:1.3}
+.mt.on{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px #ffc23d44;background:#2a1f55}.mt.lock{opacity:.45;cursor:default}
+.doc{padding:4px 0}.doc h3{font:800 22px "Baloo 2",sans-serif;margin:8px 0}
+.dsec{margin:10px 0;padding:12px 14px;border-radius:14px;background:#1c1740}.dsec b{color:var(--gold)}.dsec p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.doc a{color:#5ee6d0}
+.flist{display:grid;gap:8px}.fr{padding:12px 14px;border-radius:14px;background:#1c1740}.fr b{display:block}.fr small{color:#cfc6ff}.fr p{margin:6px 0 0;font-size:13px;color:#d8d0ff}.fr .tag{margin-left:6px}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -325,7 +336,7 @@ th{background:var(--card2)}
  </div>
  <nav>
   <a href="#jour" data-t="jour"><span class="e">📞</span>Appels</a>
-  <a href="#scripts" data-t="scripts"><span class="e">📜</span>Scripts</a>
+  <a href="#scripts" data-t="scripts"><span class="e">🎒</span>Items</a>
   <a href="#apprendre" data-t="apprendre"><span class="e">🎓</span>Apprendre</a>
   <a href="#progres" data-t="progres"><span class="e">🏆</span>Progrès</a>
   <a href="#suivi" data-t="suivi"><span class="e">📊</span>Suivi</a>
@@ -355,10 +366,11 @@ th{background:var(--card2)}
  </section>
 
  <section data-v="scripts">
+  <div class="tabs2 itab" id="itab"></div>
   <div class="tabs2" id="st"></div>
   <div id="sbody"></div>
-  <h2 class="sec">🛡️ Quand on te dit…</h2>
-  <div class="obj" id="objs"></div>
+  <div id="objw"><h2 class="sec">🛡️ Quand on te dit…</h2>
+  <div class="obj" id="objs"></div></div>
  </section>
 
  <section data-v="apprendre">
@@ -779,6 +791,133 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             best = '<p>Passe une vingtaine d’appels et je te dirai ton meilleur créneau et ton meilleur produit.<\/p>';
         return `<div class="kpis">${k(cur.n, prev.n, 'appels cette semaine')}${k(cur.jr, prev.jr, 'de gens joints', '%')}${k(cur.ir, prev.ir, 'd’intéressés parmi les joints', '%')}${k(cur.kg, prev.kg, 'précommandés', ' kg')}<\/div><div class="bil">${best}<\/div>`;
     }
+    /* ---------- Items : métas, produits, clients, fournisseurs ---------- */
+    let FOURN = [], itemTab = 'scripts', metaId = 'classique';
+    const QTY = { d: ['20 kilos', '50 kilos'], h: ['12 bouteilles', '2 bidons de 5 litres'], v: null, f: ['50 flacons', '100 flacons'] };
+    const qa = (k, i) => QTY[k] ? QTY[k][i] : (i ? 'le tarif complet par email' : 'une fiche par email');
+    const close = k => QTY[k] ? `« On part sur ${QTY[k][0]} ou plutôt ${QTY[k][1]} ? »` : '« Je vous envoie le tarif à quelle adresse email ? Et je vous rappelle jeudi 10 h ou vendredi 15 h pour en parler ? »';
+    const ACC = k => `« Bonjour, [prénom] du Comptoir d’Or. Je vous appelle pour vos [produit] : on importe en direct de ${k === 'v' ? 'Madagascar' : 'Tunisie'} pour les pros. Je vous prends 30 secondes. »`;
+    const METAS = [
+        { id: 'classique', lv: 1, i: '📜', n: 'Le script de base', d: 'Le script complet, étape par étape. Parfait pour commencer.' },
+        { id: 'silence', lv: 3, i: '🤫', n: 'Méta « Silence d’or »', d: 'Tu donnes le prix, puis tu te tais. Le client remplit le silence.', st: k => [
+                ['Accroche', ACC(k)],
+                ['Une seule question', '« Aujourd’hui, vous vendez combien de [produit] par mois, à peu près ? » Puis tu écoutes jusqu’au bout.'],
+                ['Le prix, puis SILENCE', `${CTX[k] ? '« ' + CTX[k].prix + ' »' : ''} Puis tu te tais. Compte 5 secondes dans ta tête. Ne remplis surtout pas le vide.`],
+                ['La conclusion', close(k) + ' Et de nouveau : silence.']
+            ] },
+        { id: 'etiquette', lv: 5, i: '🏷️', n: 'Méta « L’étiquette »', d: 'Pour les clients méfiants : tu nommes ce qu’ils ressentent.', st: k => [
+                ['Accroche', ACC(k)],
+                ['Il hésite ?', '« J’ai l’impression que vous avez déjà été déçu par un fournisseur. » Puis tu le laisses raconter.'],
+                ['Tu rassures', '« Je comprends. C’est justement pour ça qu’on démarre petit, pour que vous jugiez sur pièce. »'],
+                ['La conclusion', close(k)]
+            ] },
+        { id: 'nonquestion', lv: 7, i: '🙅', n: 'Méta « La question qui attend un non »', d: 'Les gens aiment dire non. Ici, chaque « non » te fait avancer.', st: k => [
+                ['Accroche', ACC(k)],
+                ['La question piège', `« Ce serait une mauvaise idée de tester ${qa(k, 0)} ${k === 'd' ? 'avant le Ramadan' : 'ce mois-ci'} ? » (« Non… pas forcément. »)`],
+                ['Le rappel', '« Ça vous dérange si je vous rappelle jeudi à 10 h pour caler ça ? » (« Non. »)'],
+                ['La conclusion', close(k)]
+            ] },
+        { id: 'calibree', lv: 9, i: '🎛️', n: 'Méta « Les questions comment »', d: 'Tu fais parler le client : il trouve lui-même pourquoi acheter.', st: k => [
+                ['Accroche', ACC(k)],
+                ['Découverte', '« Comment vous faites aujourd’hui pour vos [produit] ? » puis « Qu’est-ce qui vous manque chez votre fournisseur actuel ? »'],
+                ['Objection ?', '« Je comprends. Comment je pourrais faire pour que ça marche pour vous ? »'],
+                ['La conclusion', close(k)]
+            ] },
+        { id: 'pied', lv: 11, i: '🦶', n: 'Méta « Le pied dans la porte »', d: 'Trois petits oui avant le grand oui.', st: k => [
+                ['Accroche', ACC(k)],
+                ['Petit oui n°1', '« Je peux vous envoyer la fiche produit par email ? C’est à quelle adresse ? »'],
+                ['Petit oui n°2', '« Et je vous rappelle jeudi 10 h ou vendredi 15 h, après que vous l’ayez lue ? »'],
+                ['Le grand oui', `« Et pour tester sans risque, on part sur ${qa(k, 0)} ? »`]
+            ] },
+        { id: 'ancrage', lv: 13, i: '⚓', n: 'Méta « L’ancrage »', d: 'Tu parles d’abord d’une grosse quantité : la petite paraît facile.', st: k => [
+                ['Accroche', ACC(k)],
+                ['L’ancre', `« Certains de nos clients prennent ${QTY[k] ? 'une palette entière' : 'de gros volumes'} pour la saison. »`],
+                ['La proposition', `« Pour vous, on pourrait commencer plus simplement, par ${qa(k, 1)}. »`],
+                ['La conclusion', close(k)]
+            ] },
+        { id: 'resume', lv: 15, i: '🧾', n: 'Méta « Le résumé qui engage »', d: 'Avant de raccrocher, tu fais dire oui à tout le résumé.', st: k => [
+                ['Accroche', ACC(k)],
+                ['L’échange', 'Utilise le script de base pour découvrir ses besoins et donner l’offre.'],
+                ['Le résumé', `« Donc si je vous envoie la fiche aujourd’hui et que la qualité vous va, on part sur ${qa(k, 0)}${k === 'd' ? ' avant le 15 janvier' : ''}. C’est bien ça ? »`],
+                ['Verrouillage', '« Parfait. Je note ça et je vous envoie la confirmation par email. »']
+            ] },
+        { id: 'recommandation', lv: 17, i: '🌐', n: 'Méta « La recommandation »', d: 'Pour un client content : il te donne un autre client.', st: k => [
+                ['Ouverture', '« Bonjour [son prénom], c’est [prénom] du Comptoir d’Or. Tout se passe bien avec vos [produit] ? »'],
+                ['La demande', '« Vous connaissez un autre commerçant qui pourrait être intéressé ? »'],
+                ['La permission', '« Je peux lui dire que je viens de votre part ? » Note le nom et le numéro pour Tsuna.']
+            ] },
+        { id: 'boss', lv: 20, i: '🐉', n: 'Méta « Mode boss »', d: 'La relance des gagnants : ceux qui ont déjà dit oui.', st: k => [
+                ['Ouverture', '« Bonjour [son prénom], [prénom] du Comptoir d’Or. Je voulais vérifier que tout va bien pour votre commande. »'],
+                ['La relance', `« ${k === 'd' ? 'Le Ramadan approche' : 'La saison arrive'} : vous voulez qu’on complète avec ${qa(k, 0)} ? »`],
+                ['La conclusion', close(k)]
+            ] }
+    ];
+    const DOC = {
+        d: { t: 'Les dattes de Tunisie', sec: [
+                ['🌍 D’où elles viennent', 'Des oasis du sud tunisien. La région de Kébili produit à elle seule environ 73 % des dattes du pays, Tozeur environ 17 %, puis Gafsa, Gabès et Tataouine.'],
+                ['🌴 La variété star', 'La Deglet Nour, environ 85 % de la production tunisienne. Une datte claire, translucide, moelleuse, au goût de miel. Son nom veut dire « doigt de lumière ».'],
+                ['🛠️ Comment c’est fait', 'Les dattes poussent en régimes en haut des palmiers. On les cueille à la main, surtout à l’automne, puis on les trie et on les conditionne : en branches (sur la tige), en vrac, dénoyautées ou en pâte.'],
+                ['📊 Les chiffres', 'Environ 354 000 tonnes attendues pour la saison 2026-2027 (404 000 la saison d’avant). Les dattes sont le 2e produit agricole exporté par la Tunisie, après l’huile d’olive.'],
+                ['🗣️ Ce que tu peux dire', '« Ce sont des Deglet Nour de Tunisie, la variété la plus connue au monde, achetées en direct. »'],
+                ['🚫 Ce que tu ne dis pas', 'Pas de calibre, de label bio ou de date de livraison sans vérifier avec Tsuna.']
+            ],
+            src: [['La Presse (Tunisie)', 'https://www.lapresse.tn/2026/01/05/filiere-des-dattes-au-dela-des-volumes-le-defi-de-la-montee-en-gamme/'], ['AllAfrica, production 2026-27', 'https://fr.allafrica.com/stories/202611090173.html'], ['AllAfrica, exportations', 'https://fr.allafrica.com/stories/202510240212.html']] },
+        h: { t: 'L’huile d’olive de Tunisie', sec: [
+                ['🌍 D’où elle vient', 'La Tunisie est le 2e producteur mondial d’huile d’olive, derrière l’Espagne. Ses huiles partent dans plus de 85 pays, l’Europe en tête.'],
+                ['🫒 Les olives', 'Plus de 140 variétés d’oliviers en Tunisie. La Chemlali représente à elle seule environ 80 % des plantations. Huile douce et fruitée.'],
+                ['🛠️ Comment c’est fait', 'Les olives sont récoltées en hiver, puis broyées au moulin. On extrait l’huile mécaniquement, sans chauffer ni produit chimique. Une huile « vierge extra » est la meilleure catégorie : acidité très faible et goût sans défaut.'],
+                ['📊 Les chiffres', 'L’huile vierge extra représente environ 80 % des exportations tunisiennes. Beaucoup d’huile tunisienne est revendue sous des marques italiennes ou espagnoles.'],
+                ['🗣️ Ce que tu peux dire', '« Une huile tunisienne de qualité, en direct, au prix pro. La Tunisie est le 2e producteur au monde. »'],
+                ['🚫 Ce que tu ne dis pas', 'Pas d’AOP, de bio ou d’acidité précise sans vérifier.']
+            ],
+            src: [['Tuniscope, 2e producteur mondial', 'https://www.tuniscope.com/article/444701/actualites/societe/la-tunisie-2e-producteur-mondial-d-huile-d-olive-derriere-l-espagne-384614'], ['La Presse, 140 variétés', 'https://www.lapresse.tn/2026/11/14/oleiculture-la-tunisie-possede-plus-de-140-varietes-doliviers/']] },
+        f: { t: 'L’huile de pépins de figue de Barbarie', sec: [
+                ['🌍 D’où elle vient', 'Du centre-ouest de la Tunisie. La région de Kasserine produit environ la moitié des figues de Barbarie du pays (environ 250 000 tonnes par saison), surtout autour de Zelfane.'],
+                ['🌵 La plante', 'Le figuier de Barbarie est un cactus. On en tire des fruits, mais l’or, ce sont les petites graines à l’intérieur.'],
+                ['🛠️ Comment c’est fait', 'On récupère les graines des fruits, on les lave, on les sèche, puis on les presse à froid. Il faut des tonnes de fruits pour obtenir quelques litres d’huile : c’est l’une des huiles les plus chères du monde.'],
+                ['💆 À quoi ça sert', 'Huile de soin pour le visage, très recherchée en cosmétique pour ses vertus antirides.'],
+                ['📊 Les chiffres', 'Environ 95 % de l’huile de pépins tunisienne part à l’export. La filière fait vivre des milliers de familles, surtout des femmes.'],
+                ['🚫 Ce que tu ne dis pas', 'Pas de bio, d’analyses ou de certificats sans vérifier. Les marques posent ces questions : « je vérifie et je vous redis ».']
+            ],
+            src: [['AllAfrica, Kasserine', 'https://fr.allafrica.com/stories/202508260599.html'], ['Les Nouvelles Calédoniennes (AFP)', 'https://www.lnc.nc/article/tunisie-la-figue-de-barbarie-en-cosmetique-une-aubaine-pour-les-regions-pauvres'], ['APIA, étude de marché', 'https://www.apia.com.tn/medias/files/Etudes/Etude-de-marche-Huile-de-pepins-de-figue-de-barbarie.pdf']] },
+        v: { t: 'La vanille de Madagascar', sec: [
+                ['🌍 D’où elle vient', 'Madagascar fournit environ 75 % de la vanille exportée dans le monde. Elle pousse surtout dans la région SAVA, au nord-est : Sambava, Antalaha, Vohémar et Andapa.'],
+                ['🌸 La plante', 'La vanille est une orchidée. À Madagascar, il n’y a pas d’insecte pour la polliniser : chaque fleur est pollinisée à la main, une par une.'],
+                ['🛠️ Comment c’est fait', 'Les gousses sont cueillies vertes, environ 9 mois après la fleur. Elles n’ont pas encore d’odeur ! Elles passent ensuite par une longue préparation : bain d’eau chaude, étuvage, séchage au soleil, puis affinage pendant des mois. C’est là qu’elles noircissent et prennent leur parfum.'],
+                ['⭐ La « Bourbon »', 'La vanille Bourbon de Madagascar est la référence des pâtissiers et chocolatiers.'],
+                ['🗣️ Ce que tu peux dire', '« De la vanille Bourbon de Madagascar, le pays qui produit l’essentiel de la vanille du monde. »'],
+                ['🚫 Ce que tu ne dis pas', 'Aucun prix au téléphone : le tarif part par email.']
+            ],
+            src: [['Capmad, premier producteur mondial', 'https://capmad.com/fr/agribusiness-fr/madagascar-premier-producteur-mondial-de-vanille'], ['Guide vanille durable (FCPF)', 'https://www.forestcarbonpartnership.org/system/files/documents/guide_vanille_durable_fr_final_0.pdf']] }
+    };
+    function metaHTML(k) {
+        const lvNow = level(totalXP()) + 1;
+        const chips = METAS.map(m => { const open = lvNow >= m.lv; return `<button class="mt${metaId === m.id ? ' on' : ''}${open ? '' : ' lock'}" data-meta="${m.id}" ${open ? '' : 'disabled'}><i>${open ? m.i : '🔒'}<\/i><b>${esc(open ? m.n : 'Méta secrète')}<\/b><small>${open ? esc(m.d) : 'Niveau ' + m.lv}<\/small><\/button>`; }).join('');
+        const m = METAS.find(x => x.id === metaId) || METAS[0];
+        const body = m.id === 'classique' ? scriptHTML(k) : `<div class="scr"><h3>${m.i} ${esc(m.n)} · ${PROD[k].i} ${esc(PROD[k].n)}<\/h3><p class="goal">${esc(m.d)}<\/p>${ctxHTML(k)}${m.st(k).map(([t, s], i) => `<div class="stp"><h4>${i + 1}. ${esc(t)}<\/h4><p class="say">${esc(fill(s, k, null))}<\/p><\/div>`).join('')}<\/div>`;
+        return `<h3 class="sub">Choisis ta méta<\/h3><div class="metas">${chips}<\/div>${body}`;
+    }
+    function docHTML(k) { const d = DOC[k]; return `<div class="doc"><h3>${PROD[k].i} ${esc(d.t)}<\/h3>${d.sec.map(([t, x]) => `<div class="dsec"><b>${esc(t)}<\/b><p>${esc(x)}<\/p><\/div>`).join('')}<p class="hint">Sources : ${d.src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}<\/a>`).join(' · ')}<\/p><\/div>`; }
+    function clientsHTML(k) {
+        const L = PROS.filter(p => p.p === k).map(p => [p, status(p)]);
+        const cnt = {};
+        L.forEach(([p, s]) => cnt[s.k] = (cnt[s.k] || 0) + 1);
+        return `<p class="hint">${L.length} clients possibles · ${cnt.new || 0} jamais appelés · ${(cnt.rap || 0)} à rappeler · ${(cnt.done || 0)} terminés<\/p><div class="list">${L.map(([p, s]) => card(p, s)).join('')}<\/div>`;
+    }
+    function fournHTML(k) {
+        const L = FOURN.filter(f => f.p === k);
+        if (!L.length)
+            return '<div class="empty">Pas encore de fournisseur dans la liste.<\/div>';
+        return `<p class="hint">${L.length} fournisseurs repérés par Tsuna. Ce sont nos sources : tu ne les appelles pas, mais tu peux en parler (« nos producteurs de ${esc(L[0].ville || 'Tunisie')} »).<\/p><div class="flist">${L.map(f => `<div class="fr"><b>${esc(f.nom)}<\/b><small>${esc([f.ville, f.pays].filter(Boolean).join(', '))}${f.type ? ' · ' + esc(f.type) : ''}<\/small>${f.statut ? `<span class="tag" style="background:#2fd27a;color:#04150b">${esc(f.statut)}<\/span>` : ''}${f.note ? `<p>${esc(f.note)}<\/p>` : ''}<\/div>`).join('')}<\/div>`;
+    }
+    function renderScripts() {
+        const tabs = [['scripts', '📜 Scripts'], ['produit', '📦 Produit'], ['clients', '🏪 Clients'], ['fourn', '🚚 Fournisseurs']];
+        $('#itab').innerHTML = tabs.map(([k, n]) => `<button class="chip${itemTab === k ? ' on' : ''}" data-it="${k}">${n}<\/button>`).join('');
+        $('#st').innerHTML = Object.entries(PROD).map(([k, v]) => `<button class="chip${scriptP === k ? ' on' : ''}" data-s="${k}">${v.i} ${v.n}<\/button>`).join('');
+        $('#sbody').innerHTML = itemTab === 'scripts' ? metaHTML(scriptP) : itemTab === 'produit' ? docHTML(scriptP) : itemTab === 'clients' ? clientsHTML(scriptP) : fournHTML(scriptP);
+        $('#objw').style.display = itemTab === 'scripts' ? '' : 'none';
+        $('#objs').innerHTML = OBJ.map(([a, b]) => `<div><b>${esc(a)}<\/b>${esc(b)}<\/div>`).join('');
+    }
     function renderJour() {
         $('#coach').innerHTML = `<div class="coach"><b>🧑‍🏫 Le coach<\/b>${coach().map(([i, t]) => `<p><span>${i}<\/span>${esc(t)}<\/p>`).join('')}<\/div>`;
         const all = PROS.filter(match).map(p => [p, status(p)]);
@@ -1141,11 +1280,6 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         $('#bilan').innerHTML = bilanHTML();
         $('#xpr').innerHTML = Object.values(RES).map(r => `<div class="k" style="border-left:6px solid ${r.c}"><b>+${r.xp}<\/b><span>${r.n}<\/span><\/div>`).join('') + [['+2/kg', 'kilos promis (max +100)'], ['+5/⭐', 'par étoile d’intérêt'], ['+5', 'prénom du décideur'], ['+5', 'email récupéré'], ['+20', 'leçon réussie'], ['+15', 'mission terrain'], ['+100', 'examen de module'], ['+50/+30/+100', 'technique réussie / maîtrisée'], ['+150', 'exploit'], ['+80 à 150', 'défi du jour'], ['+100', 'coffre du jour'], ['+10 à 50', 'par jour de série'], ['jusqu’à +200', 'par quête']].map(([b, t]) => `<div class="k"><b>${b}<\/b><span>${t}<\/span><\/div>`).join('');
     }
-    function renderScripts() {
-        $('#st').innerHTML = Object.entries(PROD).map(([k, v]) => `<button class="chip${scriptP === k ? ' on' : ''}" data-s="${k}">${v.i} ${v.n}<\/button>`).join('');
-        $('#sbody').innerHTML = scriptHTML(scriptP);
-        $('#objs').innerHTML = OBJ.map(([a, b]) => `<div><b>${esc(a)}<\/b>${esc(b)}<\/div>`).join('');
-    }
     function fill(t, k, p) { const s = SCRIPTS[k]; return t.replace(/\[prénom\]/g, prof.pseudo && prof.pseudo !== 'Champion' ? prof.pseudo : '[ton prénom]').replace(/\[produit\]/g, s.prod).replace(/\[unité\]/g, s.unite).replace(/\[son prénom\]/g, p && lastContact(p) || '[son prénom]'); }
     function lastContact(p) { const h = hist(p.id).find(c => c.contact); return h ? h.contact : ''; }
     function block([t, tip, say, br], k, p, n) { return `<div class="stp"><h4>${n ? n + '. ' : ''}${esc(t)}<\/h4>${tip ? `<p class="tip">💡 ${esc(tip)}<\/p>` : ''}<p class="say">${esc(fill(say, k, p))}<\/p>${br.length ? `<div class="br">${br.map(([a, b]) => `<div><b>Si : ${esc(a)}<\/b><span>➜ ${esc(fill(b, k, p))}<\/span><\/div>`).join('')}<\/div>` : ''}<\/div>`; }
@@ -1387,6 +1521,18 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             renderScripts();
             return;
         }
+        const it = t.closest('[data-it]');
+        if (it) {
+            itemTab = it.dataset.it;
+            renderScripts();
+            return;
+        }
+        const mt = t.closest('[data-meta]');
+        if (mt && !mt.disabled) {
+            metaId = mt.dataset.meta;
+            renderScripts();
+            return;
+        }
         if (t.id === 'more') {
             shown += 12;
             renderJour();
@@ -1593,7 +1739,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797184304';
+    const BUILD = '1797184608';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
@@ -1628,8 +1774,13 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     renderScripts();
     renderAll();
     banner('Chargement de tes données…');
-    API.call('getData').then(s => { const d = JSON.parse(s); if (d.pros && d.pros.length) {
-        PROS = d.pros;
+    API.call('getData').then(s => { const d = JSON.parse(s); {
+        const P = Array.isArray(d.pros) ? d.pros : (d.pros && d.pros.pros) || [];
+        FOURN = (d.pros && d.pros.fourn) || [];
+        if (P.length) {
+            PROS = P;
+        }
+    } if (PROS.length) {
         byId = Object.fromEntries(PROS.map(p => [p.id, p]));
     } calls = d.calls || []; lessons = d.lessons || {}; if (d.prof && d.prof.pseudo)
         prof = d.prof; banner(LIVE || WEB ? '' : (EXEC.indexOf('http') === 0 ? 'Lien incomplet : demande le bon lien à Tsuna.' : 'Mode essai : rien n\u2019est enregistré.')); renderAll(); ready = true; }).catch(e => { banner('Impossible de charger tes données. Vérifie ta connexion et recharge la page. (' + (e && e.message || e) + ')'); ready = true; });
