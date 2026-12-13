@@ -787,8 +787,8 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const nx = (due[0] || todo[0]);
         $('#next').innerHTML = nx ? `<button class="next" data-id="${esc(nx[0].id)}"><small>${due[0] ? '⏰ Rappel prévu' : '🎯 Prochain appel'}<\/small><h3>${esc(nx[0].nom)}<\/h3><p>${PROD[nx[0].p] ? PROD[nx[0].p].i + ' ' + esc(PROD[nx[0].p].n) + ' · ' : ''}${esc(nx[0].ville)}<\/p><span class="big">📞 Appeler maintenant<\/span><\/button>` : '';
         {
-            const h = $('#lr').previousElementSibling.previousElementSibling;
-            h.style.display = $('#lr').style.display = due.length ? '' : 'none';
+            const p = $('#lr').previousElementSibling, h = p.previousElementSibling, v = due.length ? '' : 'none';
+            h.style.display = p.style.display = $('#lr').style.display = v;
         }
         $('#lr').innerHTML = due.length ? due.map(([p, s]) => card(p, s)).join('') : '<div class="empty">Aucun rappel pour aujourd’hui. 👌<\/div>';
         $('#ln').innerHTML = todo.slice(0, shown).map(([p, s]) => card(p, s)).join('') + (fut.length || later.length ? `<p class="hint" style="margin-top:6px">Plus tard : ${fut.length} rappel(s) prévu(s) après aujourd'hui, ${later.length} à réessayer demain.<\/p>` : '') || '<div class="empty">Liste terminée ! Demande à Tsuna de nouveaux numéros. 🎉<\/div>';
