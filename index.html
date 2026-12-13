@@ -303,6 +303,10 @@ th{background:var(--card2)}
 .kpis .k small{color:#9aa3b8;font-size:11px}
 .qrow.chest{box-shadow:inset 0 0 0 1px #ffc23d66;background:linear-gradient(135deg,#2a1f55,#1c1740)}.qrow.chest.ok{box-shadow:0 0 24px #ffc23d55,inset 0 0 0 1px #ffc23d}
 .qrow.chest small{display:block;font-size:12px;color:#cfc6ff}
+
+.ctx{margin:10px 0;padding:10px 14px;border-radius:14px;background:#1f2a4a;box-shadow:inset 0 0 0 1px #5ee6d055}
+.ctx summary{cursor:pointer;font-weight:800;color:#5ee6d0;list-style:none}.ctx summary::-webkit-details-marker{display:none}
+.ctx p,.ctx li{font-size:14px;line-height:1.45}.ctx p{margin:8px 0}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -1145,7 +1149,31 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     function fill(t, k, p) { const s = SCRIPTS[k]; return t.replace(/\[prénom\]/g, prof.pseudo && prof.pseudo !== 'Champion' ? prof.pseudo : '[ton prénom]').replace(/\[produit\]/g, s.prod).replace(/\[unité\]/g, s.unite).replace(/\[son prénom\]/g, p && lastContact(p) || '[son prénom]'); }
     function lastContact(p) { const h = hist(p.id).find(c => c.contact); return h ? h.contact : ''; }
     function block([t, tip, say, br], k, p, n) { return `<div class="stp"><h4>${n ? n + '. ' : ''}${esc(t)}<\/h4>${tip ? `<p class="tip">💡 ${esc(tip)}<\/p>` : ''}<p class="say">${esc(fill(say, k, p))}<\/p>${br.length ? `<div class="br">${br.map(([a, b]) => `<div><b>Si : ${esc(a)}<\/b><span>➜ ${esc(fill(b, k, p))}<\/span><\/div>`).join('')}<\/div>` : ''}<\/div>`; }
-    function scriptHTML(k, p) { const s = SCRIPTS[k]; const mail = p && p.mail ? `<div class="stp"><p class="tip">📧 Il a déjà reçu notre email. Commence par : « Je vous appelle suite à l\u2019email qu\u2019on vous a envoyé sur nos ${esc(s.prod)}. »<\/p><\/div>` : ''; return `<div class="scr"><h3>${PROD[k].i} ${esc(s.titre)}<\/h3><p class="hint">Pour : ${esc(s.cible)}<\/p><p class="goal">🎯 Le but de l\u2019appel : ${esc(s.but)}<\/p>${mail}${s.etapes.map((e, i) => block(e, k, p, i + 1)).join('')}<h4 class="sep">Les situations<\/h4>${['standard', 'repondeur', 'rappel', 'commande'].map(x => block(COMMUN[x], k, p, 0)).join('')}<\/div>`; }
+    const CTX = {
+        d: { quoi: 'Des dattes de Tunisie, en vrac pour les pros. La Tunisie est l’un des plus gros exportateurs de dattes au monde, surtout de la Deglet Nour : une datte claire, moelleuse, au goût de miel.',
+            qui: 'Grossistes, boucheries halal, épiceries orientales : ils en vendent énormément pendant le Ramadan.',
+            pourquoi: 'Le Ramadan 2027 commence vers le 8 février. Les commerçants font leur stock avant : c’est maintenant qu’ils achètent. Les précommandes ferment le 15 janvier.',
+            prix: '6 € HT le kilo, minimum 5 kg.',
+            arg: ['On achète en direct en Tunisie : moins d’intermédiaires.', 'Il peut réserver sa quantité avant le rush, avec un acompte.', 'Demande-lui à combien il revend le kilo : il voit tout de suite sa marge.'] },
+        h: { quoi: 'De l’huile d’olive de Tunisie. La Tunisie fait partie des plus gros producteurs et exportateurs d’huile d’olive au monde, mais on connaît surtout l’espagnole et l’italienne.',
+            qui: 'Épiceries fines, épiceries orientales, restaurants, traiteurs.',
+            pourquoi: 'L’huile, c’est toute l’année : un client satisfait recommande régulièrement.',
+            prix: '9 € HT la bouteille de 75 cl (minimum 12), 45 € HT le bidon de 5 L.',
+            arg: ['Une bonne huile tunisienne, à prix pro, en direct.', 'Le bidon de 5 L intéresse les restaurants.', 'Ne promets pas de label ou de certificat : « je vérifie et je vous redis ».'] },
+        v: { quoi: 'De la vanille de Madagascar, qui produit la grande majorité de la vanille du monde. C’est la vanille « Bourbon », la référence des pâtissiers.',
+            qui: 'Pâtissiers, chocolatiers, glaciers, épiceries fines.',
+            pourquoi: 'La vanille est un produit cher, et les pros cherchent un fournisseur fiable avec un bon prix.',
+            prix: 'Pas de prix au téléphone : on envoie le tarif par email.',
+            arg: ['Le but de l’appel : récupérer son email et ses besoins (quantité par mois).', 'Demande quelle vanille il utilise aujourd’hui et ce qui lui manque.', 'Ne donne aucun chiffre que tu n’as pas.'] },
+        f: { quoi: 'De l’huile de pépins de figue de Barbarie, de Tunisie. C’est une huile de soin du visage très recherchée en cosmétique. Il faut énormément de fruits pour remplir un petit flacon, d’où son prix élevé.',
+            qui: 'Marques de cosmétiques bio, instituts de beauté, boutiques bien-être.',
+            pourquoi: 'Les marques cherchent des fournisseurs directs pour cette huile rare.',
+            prix: '9 € HT le flacon de 15 ml, minimum 50.',
+            arg: ['C’est un produit de luxe : parle de qualité et de provenance directe.', 'Les marques posent souvent des questions techniques (bio, analyses) : « je vérifie et je vous redis ».', 'Propose d’envoyer la fiche par email et fixe un rappel.'] }
+    };
+    function ctxHTML(k) { const c = CTX[k]; if (!c)
+        return ''; return `<details class="ctx"><summary>📦 Le produit en 30 secondes<\/summary><p><b>C’est quoi ?<\/b> ${esc(c.quoi)}<\/p><p><b>Qui achète ?<\/b> ${esc(c.qui)}<\/p><p><b>Pourquoi maintenant ?<\/b> ${esc(c.pourquoi)}<\/p><p><b>Prix :<\/b> ${esc(c.prix)}<\/p><p><b>Tes arguments :<\/b><\/p><ul>${c.arg.map(a => `<li>${esc(a)}<\/li>`).join('')}<\/ul><p class="hint">Une question dont tu n’as pas la réponse ? « Bonne question, je vérifie et je vous redis. » Ne jamais inventer.<\/p><\/details>`; }
+    function scriptHTML(k, p) { const s = SCRIPTS[k]; const mail = p && p.mail ? `<div class="stp"><p class="tip">📧 Il a déjà reçu notre email. Commence par : « Je vous appelle suite à l\u2019email qu\u2019on vous a envoyé sur nos ${esc(s.prod)}. »<\/p><\/div>` : ''; return `<div class="scr"><h3>${PROD[k].i} ${esc(s.titre)}<\/h3><p class="hint">Pour : ${esc(s.cible)}<\/p><p class="goal">🎯 Le but de l\u2019appel : ${esc(s.but)}<\/p>${p ? "" : ctxHTML(k)}${mail}${s.etapes.map((e, i) => block(e, k, p, i + 1)).join('')}<h4 class="sep">Les situations<\/h4>${['standard', 'repondeur', 'rappel', 'commande'].map(x => block(COMMUN[x], k, p, 0)).join('')}<\/div>`; }
     let LV2 = { m: null, l: null, exam: null, step: 0, ans: [] };
     function modDone(m) { return m.lec.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length; }
     function modOpen(i) { var _a; return i === 0 || ((_a = lessons['exam-' + MODS[i - 1].id]) === null || _a === void 0 ? void 0 : _a.ok) || modDone(MODS[i - 1]) === MODS[i - 1].lec.length; }
@@ -1172,13 +1200,30 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
  <div class="path">${MODS.map((m, i) => { var _a; const d = modDone(m), open = modOpen(i), ok = (_a = lessons['exam-' + m.id]) === null || _a === void 0 ? void 0 : _a.ok; return `<button class="mcard${open ? '' : ' lock'}${ok ? ' ok' : ''}" data-mo="${m.id}" ${open ? '' : 'disabled'}><span class="mi">${open ? m.i : '🔒'}<\/span><span class="mt"><small>Module ${i + 1}<\/small><b>${esc(m.t)}<\/b><span class="hint">${esc(m.d)}<\/span><span class="mbar"><i style="width:${d / m.lec.length * 100}%"><\/i><\/span><small>${d}/${m.lec.length} leçons${ok ? ' · 🏅 diplômé' : ''}<\/small><\/span><\/button>`; }).join('')}<\/div>
  <p class="hint">Un module se débloque quand tu as fini toutes les leçons du module d’avant.<\/p>`;
     }
+    function shuf(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    } return a; }
+    function mix(q) { const idx = shuf(q.o.map((_, i) => i)); return { q: q.q, o: idx.map(i => q.o[i]), a: idx.indexOf(q.a) }; }
+    function bank(l) {
+        const others = LESSONS.filter(x => x.id !== l.id && x.mauvais), o = others[Math.floor(Math.random() * others.length)];
+        return l.quiz.concat([
+            { q: 'Bon réflexe ou à éviter ? ' + l.mauvais, o: ['À éviter', 'Bon réflexe'], a: 0 },
+            { q: 'Bon réflexe ou à éviter ? ' + l.bon, o: ['Bon réflexe', 'À éviter'], a: 0 },
+            { q: '« ' + l.t + ' » : quelle est la bonne façon de faire ?', o: [l.bon, l.mauvais].concat(o ? [o.mauvais] : []), a: 0 }
+        ]);
+    }
+    const drawQuiz = l => shuf(bank(l)).slice(0, 3).map(mix);
     function renderLesson(el) {
         const l = LESSONS.find(x => x.id === LV2.l), m = MODS.find(x => x.id === l.mod), s = lessons[l.id] || {};
-        const qz = l.quiz.map((q, qi) => `<div class="qblk"><b>${qi + 1}. ${esc(q.q)}<\/b><div class="qz">${q.o.map((o, j) => { const a = LV2.ans[qi]; const cls = a === undefined ? '' : (j === q.a && a !== undefined ? 'good' : (j === a ? 'badc' : '')); return `<button data-q="${qi}" data-a="${j}" class="${cls}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`; }).join('')}<\/div><\/div>`).join('');
-        const answered = LV2.ans.filter(x => x !== undefined).length, good = l.quiz.filter((q, i) => LV2.ans[i] === q.a).length;
+        if (!LV2.qs)
+            LV2.qs = drawQuiz(l);
+        const QZ = LV2.qs;
+        const qz = QZ.map((q, qi) => `<div class="qblk"><b>${qi + 1}. ${esc(q.q)}<\/b><div class="qz">${q.o.map((o, j) => { const a = LV2.ans[qi]; const cls = a === undefined ? '' : (j === q.a && a !== undefined ? 'good' : (j === a ? 'badc' : '')); return `<button data-q="${qi}" data-a="${j}" class="${cls}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`; }).join('')}<\/div><\/div>`).join('');
+        const answered = LV2.ans.filter(x => x !== undefined).length, good = QZ.filter((q, i) => LV2.ans[i] === q.a).length;
         let res = '';
-        if (answered === l.quiz.length) {
-            res = good === l.quiz.length ? `<div class="qres ok">🎉 Parfait, ${good}/${l.quiz.length} ! Leçon réussie${s.ok ? '' : ' : +20 XP'}.<\/div>` : `<div class="qres ko">${good}/${l.quiz.length}. Il faut tout bon pour valider. <button class="btn" data-lb="retry">Recommencer le quiz<\/button><\/div>`;
+        if (answered === QZ.length) {
+            res = good === QZ.length ? `<div class="qres ok">🎉 Parfait, ${good}/${QZ.length} ! Leçon réussie${s.ok ? '' : ' : +20 XP'}.<\/div>` : `<div class="qres ko">${good}/${QZ.length}. Il faut tout bon pour valider. <button class="btn" data-lb="retry">Nouveau quiz (autres questions)<\/button><\/div>`;
         }
         const idx = m.lec.findIndex(x => x.id === l.id), next = m.lec[idx + 1];
         el.innerHTML = `<button class="btn" data-lb="mod">← ${esc(m.t)}<\/button>
@@ -1200,10 +1245,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const q = Q[LV2.step], a = LV2.ans[LV2.step];
         el.innerHTML = `<button class="btn" data-lb="mod">← Quitter l’examen<\/button><div class="lesson"><small class="n">${m.i} Examen · question ${LV2.step + 1}/${Q.length}<\/small><div class="mbar"><i style="width:${LV2.step / Q.length * 100}%"><\/i><\/div><h3 style="margin:14px 0">${esc(q.q)}<\/h3><div class="qz">${q.o.map((o, j) => `<button data-eq="${j}" class="${a === undefined ? '' : (j === q.a ? 'good' : (j === a ? 'badc' : ''))}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`).join('')}<\/div>${a !== undefined ? `<div class="row" style="margin-top:12px"><button class="go" data-lb="enext">${LV2.step + 1 < Q.length ? 'Question suivante →' : 'Voir le résultat'}<\/button><\/div>` : ''}<\/div>`;
     }
-    function startExam(id) { const m = MODS.find(x => x.id === id); const all = m.lec.flatMap(l => l.quiz); for (let i = all.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [all[i], all[j]] = [all[j], all[i]];
-    } LV2 = { m: id, l: null, exam: id, step: 0, ans: [], qs: all.slice(0, 6) }; renderLessons(); scrollTo({ top: 0 }); }
+    function startExam(id) { const m = MODS.find(x => x.id === id); const all = shuf(m.lec.flatMap(l => bank(l))); LV2 = { m: id, l: null, exam: id, step: 0, ans: [], qs: all.slice(0, 6).map(mix) }; renderLessons(); scrollTo({ top: 0 }); }
     async function saveLesson(id, patch) { lessons[id] = Object.assign(Object.assign(Object.assign({}, (lessons[id] || {})), patch), { at: new Date().toISOString() }); renderAll(); try {
         await API.call('setLesson', id, JSON.stringify(lessons[id]));
     }
@@ -1237,7 +1279,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
  <div class="db">
   <div class="tel"><a class="callbtn" href="tel:${esc(num)}">📞 ${esc(p.tel)}<\/a><button class="btn" id="cp">Copier le numéro<\/button>${p.mail ? '<span class="tag" style="background:var(--blue)">A déjà reçu notre email : « Je vous appelle suite à notre email »<\/span>' : ''}<\/div>
   ${h.length ? `<div class="hist"><b>Déjà appelé ${h.length} fois<\/b>${h.map(c => { var _a; return `<div>${esc(frTime(c.at))} · <b>${esc(((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.n) || c.res)}<\/b>${c.contact ? ' · ' + esc(c.contact) : ''}${c.note ? ' · ' + esc(c.note) : ''}<\/div>`; }).join('')}<\/div>` : ''}
-  <details><summary class="btn" style="display:inline-block">📜 Voir le script ${esc(pr.n)}<\/summary>${scriptHTML(p.p, p)}<\/details>
+  ${ctxHTML(p.p)}<details><summary class="btn" style="display:inline-block">📜 Voir le script ${esc(pr.n)}<\/summary>${scriptHTML(p.p, p)}<\/details>
   <h3>Comment ça s’est passé ?<\/h3>
   <div class="res" id="rb">${Object.entries(RES).map(([k, r]) => `<button data-r="${k}" style="background:${r.c}">${r.e} ${esc(r.n)}<small>${esc(r.s)} · +${r.xp} XP<\/small><\/button>`).join('')}<\/div>
   <div id="more2" style="display:none;gap:12px" >
@@ -1409,7 +1451,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         if (qq) {
             const L = LESSONS.find(x => x.id === LV2.l);
             LV2.ans[+qq.dataset.q] = +qq.dataset.a;
-            const done = L.quiz.every((q, i) => LV2.ans[i] !== undefined), good = L.quiz.every((q, i) => LV2.ans[i] === q.a);
+            const done = LV2.qs.every((q, i) => LV2.ans[i] !== undefined), good = LV2.qs.every((q, i) => LV2.ans[i] === q.a);
             if (done && good && !((_a = lessons[L.id]) === null || _a === void 0 ? void 0 : _a.ok)) {
                 toast('+20 XP', 'Leçon réussie : ' + L.t);
                 sfx('ok');
@@ -1437,6 +1479,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             }
             else if (k === 'retry') {
                 LV2.ans = [];
+                LV2.qs = null;
                 renderLessons();
             }
             else if (k === 'mission') {
@@ -1550,7 +1593,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797183979';
+    const BUILD = '1797184304';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
