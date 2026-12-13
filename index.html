@@ -287,6 +287,22 @@ th{background:var(--card2)}
  main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 }
 @media(display-mode:standalone){.inst{display:none!important}}
+
+.gate{padding:16px;border-radius:20px;background:#1c1740;box-shadow:inset 0 0 0 1px var(--g,#ffc23d)66}
+.gate h3{margin:0 0 4px;font:800 20px "Baloo 2",sans-serif;color:var(--g)}
+.gate>p{margin:0 0 12px;color:#cfc6ff;font-size:14px}
+.gr{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14}
+.gr span:first-child{font-size:18px}.gr b{font-size:14px}.gr .mbar{margin-top:4px}.gr small{font-weight:800;color:#cfc6ff}
+.gr.ok small{color:#2fd27a}
+.tstar{display:inline-flex;gap:2px;margin-left:6px}.tstar i{font-style:normal;opacity:.25}.tstar i.on{opacity:1}
+
+.coach{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:#16123a;box-shadow:inset 0 0 0 1px #8f7bff55}
+.coach>b{display:block;color:var(--vio);font:800 15px "Baloo 2",sans-serif;margin-bottom:6px}
+.coach p{display:flex;gap:10px;margin:6px 0 0;font-size:14px;line-height:1.4}.coach p span{flex:none}
+.bil{margin-top:10px;padding:12px 16px;border-radius:16px;background:#1c1740;font-size:14px}.bil p{margin:6px 0}
+.kpis .k small{color:#9aa3b8;font-size:11px}
+.qrow.chest{box-shadow:inset 0 0 0 1px #ffc23d66;background:linear-gradient(135deg,#2a1f55,#1c1740)}.qrow.chest.ok{box-shadow:0 0 24px #ffc23d55,inset 0 0 0 1px #ffc23d}
+.qrow.chest small{display:block;font-size:12px;color:#cfc6ff}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -317,6 +333,7 @@ th{background:var(--card2)}
  <section data-v="jour">
   <div class="inst" id="inst"><div><b>📲 Mets l'app en plein écran</b><span id="insttxt">Menu du navigateur (⋮ ou ⇧) puis « Ajouter à l'écran d'accueil ». Plus de barre d'adresse !</span></div><button class="btn" id="instgo" style="display:none">Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></div>
   <div id="next"></div>
+  <div id="coach"></div>
   <div class="row">
    <div class="row" id="pf"></div>
    <input class="search" id="q" type="search" placeholder="Chercher un nom ou une ville" aria-label="Chercher">
@@ -346,14 +363,20 @@ th{background:var(--card2)}
 
  <section data-v="progres">
   <div id="rank"></div>
+  <h2 class="sec">⚔️ Épreuve du prochain rang</h2><p class="hint">Les XP ne suffisent pas : pour changer de rang, il faut prouver sur le terrain. Tant que l’épreuve n’est pas réussie, tu restes bloqué au dernier niveau du rang.</p>
+  <div id="gate"></div>
   <h2 class="sec">☀️ Quêtes du jour</h2><p class="hint">Remises à zéro chaque jour à minuit.</p>
   <div class="qlist" id="qd"></div>
   <h2 class="sec">🗓️ Quêtes de la semaine</h2><p class="hint">Du lundi au dimanche. Grosses récompenses.</p>
   <div class="qlist" id="qw"></div>
-  <h2 class="sec">🗝️ Techniques secrètes</h2><p class="hint">Des techniques de vendeurs pros, débloquées en montant de niveau. Teste-les en vrai : +50 XP par défi réussi.</p>
+  <h2 class="sec">🗝️ Techniques secrètes</h2><p class="hint">Des techniques de vendeurs pros, débloquées en montant de niveau. Réussis chacune 3 fois en vrai appel pour la maîtriser : +50 XP la 1re fois, +30 les suivantes, +100 à la maîtrise ⭐.</p>
   <div class="tlist" id="tech"></div>
+  <h2 class="sec">💥 Exploits</h2><p class="hint" id="expn"></p>
+  <div class="badges" id="expl"></div>
   <h2 class="sec">🏅 Badges</h2><p class="hint" id="bdgn"></p>
   <div class="badges" id="bdg"></div>
+  <h2 class="sec">📊 Ton bilan de la semaine</h2>
+  <div id="bilan"></div>
   <h2 class="sec">📈 Tes chiffres</h2>
   <div class="kpis" id="pk"></div>
   <h2 class="sec" style="font-size:20px">Appels des 7 derniers jours</h2>
@@ -688,7 +711,72 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const m = p.mail ? ' · a déjà reçu notre email' : '';
         return `<button class="pc" style="--pcol:${pr.c}" data-id="${esc(p.id)}"><span class="ico" style="background:${pr.c}22">${pr.i}<\/span><span><h3>${esc(p.nom)}<\/h3><span class="meta">${esc(p.act)} · ${esc(p.ville)}${m}<\/span>${tag ? '<br>' + tag : ''}<\/span><span class="go">Appeler<\/span><span class="pcall">📞<\/span><\/button>`;
     }
+    const TIPS = [
+        'Souris en parlant : ça s’entend au téléphone, même si on ne te voit pas.',
+        'Debout, tu as plus d’énergie dans la voix. Fais tes appels en marchant.',
+        'Donne toujours 2 choix précis : « jeudi 10 h ou vendredi 15 h ? ». Jamais « quand vous voulez ».',
+        'Note le prénom de la personne et réutilise-le 2 fois dans l’appel.',
+        'Un « non » n’est pas contre toi. 10 non, c’est souvent 1 oui juste derrière.',
+        'Après le prix, tais-toi et compte jusqu’à 5. Le premier qui parle perd.',
+        'Avant chaque appel, regarde le produit et relis l’accroche : 10 secondes de préparation changent tout.',
+        'Si on te dit « envoyez un mail », demande l’adresse ET un créneau pour rappeler.',
+        'Parle de la marge du client : « vous les revendez combien le kilo ? ».',
+        'Les rappels promis sont sacrés : rappelle à l’heure exacte, ça impressionne.',
+        'Fais tes appels en séries de 5 sans pause : le rythme rend meilleur.',
+        'Écris une note après chaque vrai échange : ton toi de demain te dira merci.'
+    ];
+    function coach() {
+        var _a;
+        const t = today(), bd = byDay()[t] || [], n = calls.length, j = calls.filter(JOINT).length, h = new Date().getHours(), out = [];
+        const st = streak(), due = PROS.filter(p => { const s = status(p); return s.k === 'rap' && s.due <= t; }).length;
+        if (due)
+            out.push(['⏰', `Tu as ${due} rappel${due > 1 ? 's' : ''} pour aujourd’hui : commence par ${due > 1 ? 'eux' : 'lui'}, ce sont les plus chauds.`]);
+        if (st >= 2 && !bd.length)
+            out.push(['🔥', `Ta série de ${st} jours est en danger ! Un seul appel aujourd’hui la sauve.`]);
+        const q = QD[0], left = q.goal - q.v(bd, t);
+        if (bd.length && left > 0 && left <= 5)
+            out.push(['🎯', `Plus que ${left} appel${left > 1 ? 's' : ''} pour finir la quête du jour (+${q.xp} XP).`]);
+        const x = totalXP(), i = level(x), hi = (_a = LV[i + 1]) === null || _a === void 0 ? void 0 : _a[0];
+        if (hi && x < hi && hi - x <= 150)
+            out.push(['⬆️', `Plus que ${hi - x} XP avant le niveau ${i + 2} !`]);
+        if (n >= 20 && j / n < 0.3)
+            out.push(['📵', 'Beaucoup de « pas de réponse ». Change d’horaire : essaie 9 h 30-11 h 30 ou 14 h 30-16 h 30, en dehors des rushs.']);
+        const non = calls.filter(c => c.res === 'non').length;
+        if (j >= 10 && non / j > 0.6)
+            out.push(['🛡️', 'Beaucoup de non en ce moment. Relis le module sur les objections dans Apprendre, puis teste une réponse nouvelle.']);
+        const oui = calls.filter(c => c.res === 'oui').length, cmd = cmdC().length;
+        if (oui >= 3 && cmd < oui / 3)
+            out.push(['📦', 'Tu as des intéressés mais peu de précommandes. Rappelle-les avec 2 quantités au choix : « 20 ou 50 kilos ? ».']);
+        if (!n && h < 12)
+            out.push(['🌅', 'Premier appel du jour ? Les commerçants sont plus dispos le matin, avant le rush de midi.']);
+        const tip = TIPS[(+t.replace(/-/g, '')) % TIPS.length];
+        return out.slice(0, 2).concat([['💡', tip]]);
+    }
+    function bilanHTML() {
+        const t = today(), ws = weekStart(t), pws = addDays(ws, -7);
+        const W = a => { const j = a.filter(JOINT), o = a.filter(c => c.res === 'oui' || c.res === 'cmd'); return { n: a.length, jr: a.length ? Math.round(j.length / a.length * 100) : 0, ir: j.length ? Math.round(o.length / j.length * 100) : 0, kg: a.filter(c => c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0) }; };
+        const cur = W(calls.filter(c => weekStart(c.at.slice(0, 10)) === ws)), prev = W(calls.filter(c => weekStart(c.at.slice(0, 10)) === pws));
+        const ar = (a, b) => a > b ? '<em style="color:#2fd27a">▲<\/em>' : a < b ? '<em style="color:#ff5f7a">▼<\/em>' : '<em style="color:#9aa3b8">=<\/em>';
+        const k = (v, p, l, u = '') => `<div class="k"><b>${v}${u} ${ar(v, p)}<\/b><span>${l}<br><small>sem. dernière : ${p}${u}<\/small><\/span><\/div>`;
+        let best = '';
+        const slots = {};
+        calls.forEach(c => { const h = new Date(c.at).getHours(), s = h < 10 ? 'avant 10 h' : h < 12 ? '10 h-12 h' : h < 14 ? '12 h-14 h' : h < 17 ? '14 h-17 h' : 'après 17 h'; const o = slots[s] || (slots[s] = { n: 0, j: 0 }); o.n++; if (JOINT(c))
+            o.j++; });
+        const bs = Object.entries(slots).filter(([s, o]) => o.n >= 5).sort((a, b) => b[1].j / b[1].n - a[1].j / a[1].n)[0];
+        if (bs)
+            best += `<p>🕐 Ton meilleur créneau : <b>${bs[0]}<\/b> (${Math.round(bs[1].j / bs[1].n * 100)} % de gens joints).<\/p>`;
+        const pr = {};
+        calls.filter(JOINT).forEach(c => { const o = pr[c.p] || (pr[c.p] = { n: 0, o: 0 }); o.n++; if (c.res === 'oui' || c.res === 'cmd')
+            o.o++; });
+        const bp = Object.entries(pr).filter(([p, o]) => o.n >= 5).sort((a, b) => b[1].o / b[1].n - a[1].o / a[1].n)[0];
+        if (bp && PROD[bp[0]])
+            best += `<p>${PROD[bp[0]].i} Ton produit qui marche le mieux : <b>${esc(PROD[bp[0]].n)}<\/b> (${Math.round(bp[1].o / bp[1].n * 100)} % d’intéressés).<\/p>`;
+        if (!best)
+            best = '<p>Passe une vingtaine d’appels et je te dirai ton meilleur créneau et ton meilleur produit.<\/p>';
+        return `<div class="kpis">${k(cur.n, prev.n, 'appels cette semaine')}${k(cur.jr, prev.jr, 'de gens joints', '%')}${k(cur.ir, prev.ir, 'd’intéressés parmi les joints', '%')}${k(cur.kg, prev.kg, 'précommandés', ' kg')}<\/div><div class="bil">${best}<\/div>`;
+    }
     function renderJour() {
+        $('#coach').innerHTML = `<div class="coach"><b>🧑‍🏫 Le coach<\/b>${coach().map(([i, t]) => `<p><span>${i}<\/span>${esc(t)}<\/p>`).join('')}<\/div>`;
         const all = PROS.filter(match).map(p => [p, status(p)]);
         const t = today();
         const rap = all.filter(([p, s]) => s.k === 'rap').sort((a, b) => a[1].due < b[1].due ? -1 : 1);
@@ -711,7 +799,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     }
     /* ---------- jeu : niveaux, rangs, quêtes, badges, techniques ---------- */
     const LVN = ['Bleu du téléphone', 'Apprenti du combiné', 'Voix qui rassure', 'Chasseur de décideurs', 'Vendeur du marché', 'Dompteur de standard', 'Chasseur de rappels', 'Roi de la question', 'Pro du phone', 'Briseur d’objections', 'Closer', 'Maître des dattes', 'Négociateur', 'Machine à précommandes', 'Stratège', 'Légende du souk', 'Grand vizir du phone', 'Maître du Comptoir', 'Mythe vivant', 'Boss final'];
-    const LV = LVN.map((n, i) => [i * 100 + 25 * i * (i - 1), n]);
+    const LV = LVN.map((n, i) => [i * 150 + 75 * i * (i - 1), n]);
     const TIERS = [[0, 'Bronze', '#d08a4a'], [4, 'Argent', '#c9d2e3'], [8, 'Or', '#ffc23d'], [12, 'Platine', '#5ee6d0'], [16, 'Diamant', '#7ab8ff'], [19, 'Légende', '#ff5fa2']];
     const tierOf = i => { let t = TIERS[0]; for (const x of TIERS)
         if (i >= x[0])
@@ -734,10 +822,37 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         { id: 'd1o', i: '🔥', t: 'Décrocher 1 intéressé', goal: 1, xp: 50, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
         { id: 'd1l', i: '🎓', t: 'Réussir 1 leçon', goal: 1, xp: 20, v: (cs, d) => lesDay(d) }
     ];
+    const QB = [
+        { id: 'b3m', i: '📧', t: 'Récupérer 3 emails', goal: 3, xp: 80, v: cs => cs.filter(c => c.email).length },
+        { id: 'b2c', i: '🕵️', t: 'Noter 2 prénoms de décideurs', goal: 2, xp: 80, v: cs => cs.filter(c => c.contact).length },
+        { id: 'b3e', i: '🌅', t: '3 appels avant 10 h', goal: 3, xp: 80, v: cs => cs.filter(c => new Date(c.at).getHours() < 10).length },
+        { id: 'b25', i: '🏃', t: 'Passer 25 appels', goal: 25, xp: 120, v: cs => cs.length },
+        { id: 'b1c', i: '📦', t: 'Décrocher 1 précommande', goal: 1, xp: 150, v: cs => cs.filter(c => c.res === 'cmd').length },
+        { id: 'b2r', i: '⏰', t: 'Programmer 2 rappels précis', goal: 2, xp: 80, v: cs => cs.filter(c => c.res === 'rap' && c.rappel).length },
+        { id: 'b8j', i: '🗣️', t: 'Parler à 8 vraies personnes', goal: 8, xp: 100, v: cs => cs.filter(JOINT).length },
+        { id: 'b2o', i: '🔥', t: 'Décrocher 2 intéressés', goal: 2, xp: 120, v: cs => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length }
+    ];
+    QB.push({ id: 't5n', i: '🥊', t: 'Troll : te prendre 5 non sans craquer', goal: 5, xp: 70, v: cs => cs.filter(c => c.res === 'non').length }, { id: 't3r', i: '📼', t: 'Troll : laisser 3 messages sur répondeur', goal: 3, xp: 60, v: cs => cs.filter(c => c.res === 'rep').length }, { id: 't10v', i: '👻', t: 'Troll : 10 appels dans le vide', goal: 10, xp: 60, v: cs => cs.filter(c => c.res === 'nr').length });
+    function nonRun() { let b = 0, s = 0; [...calls].sort((a, b) => a.at < b.at ? -1 : 1).filter(JOINT).forEach(c => { s = c.res === 'non' ? s + 1 : 0; b = Math.max(b, s); }); return b; }
+    function phoenix() { let s = 0, ok = false; [...calls].sort((a, b) => a.at < b.at ? -1 : 1).filter(JOINT).forEach(c => { if (c.res === 'non')
+        s++;
+    else {
+        if (s >= 5 && (c.res === 'oui' || c.res === 'cmd'))
+            ok = true;
+        s = 0;
+    } }); return ok; }
+    const perDayRes = r => Math.max(0, ...Object.values(byDay()).map(cs => cs.filter(c => c.res === r).length));
+    const sameMax = () => { const o = {}; calls.forEach(c => o[c.pid] = (o[c.pid] || 0) + 1); return Math.max(0, ...Object.values(o)); };
+    const bonusOf = d => QB[(+d.replace(/-/g, '')) % QB.length];
+    const dayDone = (cs, d) => QD.every(q => q.v(cs, d) >= q.goal) && bonusOf(d).v(cs, d) >= bonusOf(d).goal;
+    function chests() { const bd = byDay(); return Object.keys(bd).filter(d => dayDone(bd[d], d)).length; }
     const QW = [
         { id: 'w60', i: '🏃', t: '60 appels dans la semaine', goal: 60, xp: 150, v: (cs) => cs.length },
         { id: 'w5o', i: '💎', t: '5 intéressés dans la semaine', goal: 5, xp: 200, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
-        { id: 'w4d', i: '📅', t: 'Appeler 4 jours différents', goal: 4, xp: 100, v: (cs) => new Set(cs.map(c => c.at.slice(0, 10))).size }
+        { id: 'w4d', i: '📅', t: 'Appeler 4 jours différents', goal: 4, xp: 100, v: (cs) => new Set(cs.map(c => c.at.slice(0, 10))).size },
+        { id: 'w2c', i: '📦', t: '2 précommandes dans la semaine', goal: 2, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').length },
+        { id: 'w100', i: '⚖️', t: '100 kg précommandés dans la semaine', goal: 100, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0) },
+        { id: 'w15m', i: '📧', t: '15 emails récupérés dans la semaine', goal: 15, xp: 200, v: (cs) => cs.filter(c => c.email).length }
     ];
     function byDay() { const o = {}; calls.forEach(c => { (o[c.at.slice(0, 10)] || (o[c.at.slice(0, 10)] = [])).push(c); }); return o; }
     function questXP() {
@@ -750,6 +865,11 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             const cs = bd[d] || [];
             QD.forEach(q => { if (q.v(cs, d) >= q.goal)
                 x += q.xp; });
+            const b = bonusOf(d);
+            if (b.v(cs, d) >= b.goal)
+                x += b.xp;
+            if (dayDone(cs, d))
+                x += 100;
         }
         const bw = {};
         calls.forEach(c => { const w = weekStart(c.at.slice(0, 10)); (bw[w] || (bw[w] = [])).push(c); });
@@ -781,8 +901,12 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                 x += 100;
         }
         else if (k.startsWith('tech-')) {
-            if (v.ok)
+            const n = techN(k.slice(5));
+            if (n >= 1)
                 x += 50;
+            x += 30 * Math.max(0, Math.min(n, 3) - 1);
+            if (n >= 3)
+                x += 100;
         }
         else {
             if (v.ok)
@@ -790,9 +914,50 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             if (v.mission)
                 x += 15;
         }
-    } return x + questXP() + streakXP(); }
-    function level(x) { let i = 0; while (i + 1 < LV.length && x >= LV[i + 1][0])
+    } return x + questXP() + streakXP() + exploits().filter(e => e.ok).length * 150; }
+    function rawLevel(x) { let i = 0; while (i + 1 < LV.length && x >= LV[i + 1][0])
         i++; return i; }
+    function level(x) { const r = rawLevel(x); for (const g of GATES) {
+        if (r >= g.lv && !gateOk(g))
+            return g.lv - 1;
+    } return r; }
+    const techN = id => { const v = lessons['tech-' + id]; return v ? (+v.n || (v.ok ? 1 : 0)) : 0; };
+    const techM = () => TECHS.filter(t => techN(t.id) >= 3).length;
+    const cmdC = () => calls.filter(c => c.res === 'cmd');
+    const cmdKg = () => cmdC().reduce((s, c) => s + (+c.kg || 0), 0);
+    const fideles = () => { const o = {}; cmdC().forEach(c => o[c.pid] = (o[c.pid] || 0) + 1); return Object.values(o).filter(n => n >= 2).length; };
+    const diplomes = () => Object.keys(lessons).filter(k => k.startsWith('exam-') && lessons[k].ok).length;
+    function exploits() {
+        const byP = {};
+        [...calls].sort((a, b) => a.at < b.at ? -1 : 1).forEach(c => (byP[c.pid] || (byP[c.pid] = [])).push(c));
+        const bd = byDay(), win = r => r === 'oui' || r === 'cmd';
+        const wk = {};
+        cmdC().forEach(c => { const w = weekStart(c.at.slice(0, 10)); wk[w] = (wk[w] || 0) + 1; });
+        const kgs = cmdC().map(c => [c.at.slice(0, 10), +c.kg || 0]);
+        const tonne = kgs.some(([d]) => kgs.filter(([d2]) => d2 >= d && d2 <= addDays(d, 29)).reduce((s, x) => s + x[1], 0) >= 1000);
+        const L = [
+            ['⚡', 'Coup de foudre', 'Une précommande dès le tout premier appel', Object.values(byP).some(a => a[0].res === 'cmd')],
+            ['🎩', 'Le tour de magie', 'Transformer un « pas intéressé » en intéressé plus tard', Object.values(byP).some(a => { const i = a.findIndex(c => c.res === 'non'); return i >= 0 && a.slice(i + 1).some(c => win(c.res)); })],
+            ['🎯', 'Triplé', '3 intéressés ou précommandes le même jour', Object.values(bd).some(cs => cs.filter(c => win(c.res)).length >= 3)],
+            ['🏋️', 'Le gros poisson', 'Une précommande de 100 kg ou plus', cmdC().some(c => (+c.kg || 0) >= 100)],
+            ['🏃', 'Marathon', '30 appels en une seule journée', Object.values(bd).some(cs => cs.length >= 30)],
+            ['🔁', 'Il en redemande', 'Un client qui précommande une 2e fois', fideles() >= 1],
+            ['🧺', 'Le panier complet', 'Des précommandes sur les 4 produits', new Set(cmdC().map(c => c.p)).size >= 4],
+            ['📆', 'Semaine de feu', '5 précommandes dans la même semaine', Object.values(wk).some(n => n >= 5)],
+            ['🏗️', 'La tonne', '1 000 kg précommandés en 30 jours', tonne],
+            ['🧠', 'Le stratège', 'Maîtriser 3 techniques secrètes', techM() >= 3],
+            ['🔥', 'Le Phénix', 'Décrocher un oui juste après 5 non d’affilée', phoenix()]
+        ];
+        return L.map(([i, t, d, ok]) => ({ i, t, d, ok }));
+    }
+    const GATES = [
+        { lv: 4, n: 'Argent', c: '#c9d2e3', p: 'Tu as prouvé que tu tiens le téléphone.', req: () => [['📞', '50 appels passés', calls.length, 50], ['📦', '1 précommande', cmdC().length, 1], ['🎓', '1 module réussi (diplôme)', diplomes(), 1]] },
+        { lv: 8, n: 'Or', c: '#ffc23d', p: 'Tu vends pour de vrai.', req: () => [['📦', '5 précommandes', cmdC().length, 5], ['⚖️', '200 kg précommandés', cmdKg(), 200], ['⭐', '2 techniques maîtrisées (3 réussites chacune)', techM(), 2], ['🎓', '3 modules réussis', diplomes(), 3]] },
+        { lv: 12, n: 'Platine', c: '#5ee6d0', p: 'Les clients te font confiance.', req: () => [['📦', '15 précommandes', cmdC().length, 15], ['⚖️', '750 kg précommandés', cmdKg(), 750], ['⭐', '4 techniques maîtrisées', techM(), 4], ['💥', '2 exploits', exploits().filter(e => e.ok).length, 2], ['🎓', 'Les 7 modules réussis', diplomes(), 7]] },
+        { lv: 16, n: 'Diamant', c: '#7ab8ff', p: 'Tu fais tourner le Comptoir.', req: () => [['📦', '35 précommandes', cmdC().length, 35], ['⚖️', '2 000 kg précommandés', cmdKg(), 2000], ['⭐', '6 techniques maîtrisées', techM(), 6], ['💥', '5 exploits', exploits().filter(e => e.ok).length, 5], ['🔁', '2 clients qui recommandent', fideles(), 2]] },
+        { lv: 19, n: 'Boss final', c: '#ff5fa2', p: 'Le Comptoir a percé grâce à toi. Tu peux voler de tes propres ailes.', req: () => [['📦', '75 précommandes', cmdC().length, 75], ['⚖️', '5 tonnes précommandées', cmdKg(), 5000], ['⭐', 'Les 9 techniques maîtrisées', techM(), 9], ['💥', '8 exploits', exploits().filter(e => e.ok).length, 8], ['🔁', '5 clients qui recommandent', fideles(), 5], ['🔥', 'Une série de 10 jours d’appels', bestStreak(), 10]] }
+    ];
+    const gateOk = g => g.req().every(r => r[2] >= r[3]);
     function stats() {
         const kg = calls.filter(c => c.res === 'oui' || c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0);
         const perDay = {};
@@ -807,7 +972,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                 n++; }); return n; })();
         return { n: calls.length, joint: calls.filter(JOINT).length, oui: calls.filter(c => c.res === 'oui').length, cmd: calls.filter(c => c.res === 'cmd').length, non: calls.filter(c => c.res === 'non').length, kg, maxDay: Math.max(0, ...Object.values(perDay)), perDay, contacts: calls.filter(c => c.contact).length, emails: calls.filter(c => c.email).length, raps: calls.filter(c => c.res === 'rap').length, les: LESSONS.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length, exams: MODS.filter(m => { var _a; return (_a = lessons['exam-' + m.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length, missions: LESSONS.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.mission; }).length, techs: Object.keys(lessons).filter(k => k.startsWith('tech-') && lessons[k].ok).length, early, prods, comeback, first, notes, questsDone, best: bestStreak() };
     }
-    const RAR = { c: ['Commun', '#9aa3b8'], r: ['Rare', '#3de0ff'], e: ['Épique', '#b98cff'], l: ['Légendaire', '#ffc23d'] };
+    const RAR = { c: ['Commun', '#9aa3b8'], r: ['Rare', '#3de0ff'], e: ['Épique', '#b98cff'], l: ['Légendaire', '#ffc23d'], m: ['Mythique', '#ff4d6d'] };
     const BADGES = [
         ['📞', 'Premier appel', 'Passer ton 1er appel', 'c', s => [s.n, 1]],
         ['🔟', 'Échauffé', '10 appels', 'c', s => [s.n, 10]],
@@ -842,7 +1007,28 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         ['🎓', 'Élève modèle', 'Réussir toutes les leçons', 'e', s => [s.les, LESSONS.length]],
         ['🎖️', 'Diplômé du Comptoir', 'Réussir les 7 examens', 'l', s => [s.exams, MODS.length]],
         ['🗝️', 'Initié', 'Tester 3 techniques secrètes', 'e', s => [s.techs, 3]],
-        ['🐉', 'Grand maître', 'Tester toutes les techniques', 'l', s => [s.techs, TECHS.length]]
+        ['🐉', 'Grand maître', 'Tester toutes les techniques', 'l', s => [s.techs, TECHS.length]],
+        ['🦾', 'Bourreau de travail', '500 appels', 'l', s => [s.n, 500]],
+        ['☄️', 'Légende vivante', '1 000 appels', 'm', s => [s.n, 1000]],
+        ['📇', 'Carnet d’or', '50 prénoms de décideurs', 'e', s => [s.contacts, 50]],
+        ['📬', 'Boîte pleine', '50 emails récupérés', 'e', s => [s.emails, 50]],
+        ['🏪', 'Fournisseur officiel', '25 précommandes', 'l', s => [s.cmd, 25]],
+        ['🏰', 'Le Sultan', '50 précommandes', 'm', s => [s.cmd, 50]],
+        ['👹', 'Empereur du souk', '100 précommandes', 'm', s => [s.cmd, 100]],
+        ['🚛', 'Le camion', '2 tonnes précommandées', 'l', s => [cmdKg(), 2000]],
+        ['🚢', 'Le cargo', '5 tonnes précommandées', 'm', s => [cmdKg(), 5000]],
+        ['🌋', 'Inarrêtable', '30 jours d’appels d’affilée', 'm', s => [s.best, 30]],
+        ['🎁', 'Chasseur de coffres', 'Ouvrir 10 coffres du jour', 'e', s => [chests(), 10]],
+        ['💎', 'Collectionneur de coffres', 'Ouvrir 50 coffres du jour', 'm', s => [chests(), 50]],
+        ['🧙', 'Maître absolu', 'Maîtriser les 9 techniques', 'm', s => [techM(), 9]],
+        ['⚔️', 'Aventurier', 'Réussir 5 exploits', 'l', s => [exploits().filter(e => e.ok).length, 5]],
+        ['🥊', 'Punching-ball', '5 non dans la même journée', 'c', s => [perDayRes('non'), 5]],
+        ['🗺️', 'GPS cassé', '5 faux numéros', 'c', s => [calls.filter(c => c.res === 'faux').length, 5]],
+        ['🧱', 'Le Mur', '10 répondeurs en une journée', 'r', s => [perDayRes('rep'), 10]],
+        ['👻', 'Le Fantôme', '20 appels dans le vide en une journée', 'r', s => [perDayRes('nr'), 20]],
+        ['🧟', 'Le Revenant', 'Appeler 4 fois le même commerçant', 'r', s => [sameMax(), 4]],
+        ['🦴', 'Os à ronger', '100 non au total, et toujours debout', 'e', s => [s.non, 100]],
+        ['🛡️', 'LE TANK', 'Une série de 25 non d’affilée', 'l', s => [nonRun(), 25]]
     ];
     const TECHS = [
         { id: 'silence', lv: 3, r: 'r', i: '🤫', t: 'Le silence d’or', x: 'Après avoir donné le prix ou posé ta question de conclusion, tu te TAIS. Le premier qui parle perd. Le silence fait réfléchir le client, et souvent il répond par un chiffre.', ex: '« …6 € HT le kilo. Vous partiriez sur combien ? » (puis tu comptes 5 secondes dans ta tête sans rien dire)', defi: 'Utilise le silence après le prix sur 3 appels.' },
@@ -856,7 +1042,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         { id: 'boss', lv: 20, r: 'l', i: '🐉', t: 'Le mode boss : la relance du gagnant', x: 'Les meilleurs clients sont ceux qui ont déjà dit oui. Avant le Ramadan, rappelle chaque client qui a commandé : « Tout se passe bien ? Vous voulez compléter ? »', ex: '« Bonjour Karim, c’est pour vérifier que tout va bien pour vos 50 kilos. Le Ramadan approche : vous voulez qu’on en ajoute 20 ? »', defi: 'Rappelle tous tes clients précommande avant le 15 janvier.' }
     ];
     let prevG = null, ready = false;
-    function gState() { const x = totalXP(), s = stats(), bd = byDay()[today()] || []; return { lv: level(x), q: QD.filter(q => q.v(bd, today()) >= q.goal).map(q => q.id), b: BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).map(b => b[1]) }; }
+    function gState() { const x = totalXP(), s = stats(), bd = byDay()[today()] || []; return { lv: level(x), q: QD.concat([bonusOf(today())]).filter(q => q.v(bd, today()) >= q.goal).map(q => q.id).concat(dayDone(bd, today()) ? ['chest'] : []), b: BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).map(b => b[1]).concat(exploits().filter(e => e.ok).map(e => '💥 Exploit : ' + e.t)) }; }
     function celebrate() {
         const g = gState();
         if (ready && prevG) {
@@ -867,7 +1053,12 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                     setTimeout(() => toast('🗝️ Technique débloquée !', t.t), 2900);
             }
             else {
-                const nq = QD.find(q => g.q.includes(q.id) && !prevG.q.includes(q.id));
+                if (g.q.includes('chest') && !prevG.q.includes('chest')) {
+                    setTimeout(() => { toast('🎁 Coffre du jour ouvert ! +100 XP', 'Toutes les quêtes du jour sont faites.'); confetti(160); sfx('lvl'); }, 1400);
+                    prevG = g;
+                    return;
+                }
+                const nq = QD.concat([bonusOf(today())]).find(q => g.q.includes(q.id) && !prevG.q.includes(q.id));
                 const nb = g.b.find(b => !prevG.b.includes(b));
                 if (nq)
                     setTimeout(() => { toast(`✅ Quête réussie ! +${nq.xp} XP`, nq.t); confetti(60); sfx('win'); }, 1400);
@@ -886,7 +1077,8 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         renderScripts();
         $('#lvname').textContent = `${tr[1]} · Niv. ${i + 1} · ${LV[i][1]}`;
         $('#xpbar').style.width = hi ? Math.round((x - lo) / (hi - lo) * 100) + '%' : '100%';
-        $('#xptxt').textContent = hi ? `${x} XP · encore ${hi - x} avant le niveau ${i + 2}` : `${x} XP · niveau max !`;
+        const blk = hi && x >= hi;
+        $('#xptxt').textContent = blk ? `${x} XP · ⚔️ réussis l’épreuve ${GATES.find(g => g.lv === i + 1).n} pour monter` : hi ? `${x} XP · encore ${hi - x} avant le niveau ${i + 2}` : `${x} XP · niveau max !`;
         const n = calls.filter(c => c.at.slice(0, 10) === today()).length;
         $('#qnum').textContent = `${n} / ${DAYGOAL} appels`;
         $('#qn').textContent = n;
@@ -907,21 +1099,34 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const s = stats(), x = totalXP(), i = level(x), tr = tierOf(i), hi = (_a = LV[i + 1]) === null || _a === void 0 ? void 0 : _a[0], lo = LV[i][0];
         const bd = byDay()[today()] || [], ws = weekStart(today()), wc = calls.filter(c => weekStart(c.at.slice(0, 10)) === ws);
         const st = streak();
-        $('#rank').innerHTML = `<div class="rk" style="--t:${tr[2]}"><div class="rkb">${i + 1}<\/div><div><small>Rang ${esc(tr[1])}<\/small><h2>${esc(LV[i][1])}<\/h2><div class="xpbar"><i style="width:${hi ? Math.round((x - lo) / (hi - lo) * 100) : 100}%"><\/i><\/div><small>${x} XP${hi ? ` · niveau ${i + 2} à ${hi} XP` : ''}<\/small><\/div><div class="flame"><b>🔥 ${st}<\/b><small>jour${st > 1 ? 's' : ''} de suite${st >= 2 ? ` · +${10 * Math.min(st, 5)} XP/jour` : ''}<\/small><\/div><\/div>`;
-        $('#qd').innerHTML = QD.map(q => qrow(q, q.v(bd, today()))).join('');
+        $('#rank').innerHTML = `<div class="rk" style="--t:${tr[2]}"><div class="rkb">${i + 1}<\/div><div><small>Rang ${esc(tr[1])}<\/small><h2>${esc(LV[i][1])}<\/h2><div class="xpbar"><i style="width:${hi ? Math.round((x - lo) / (hi - lo) * 100) : 100}%"><\/i><\/div><small>${x} XP${hi ? (x >= hi ? ' · ⚔️ épreuve à réussir' : ` · niveau ${i + 2} à ${hi} XP`) : ''}<\/small><\/div><div class="flame"><b>🔥 ${st}<\/b><small>jour${st > 1 ? 's' : ''} de suite${st >= 2 ? ` · +${10 * Math.min(st, 5)} XP/jour` : ''}<\/small><\/div><\/div>`;
+        {
+            const g = GATES.find(g => g.lv > i);
+            $('#gate').innerHTML = g ? `<div class="gate" style="--g:${g.c}"><h3>Épreuve : ${esc(g.n)} (niveau ${g.lv + 1})<\/h3><p>${esc(g.p)}<\/p>${g.req().map(([ic, t, v, goal]) => `<div class="gr${v >= goal ? ' ok' : ''}"><span>${v >= goal ? '✅' : ic}<\/span><span><b>${esc(t)}<\/b><span class="mbar"><i style="width:${Math.min(100, v / goal * 100)}%"><\/i><\/span><\/span><small>${Math.min(v, goal).toLocaleString('fr-FR')} / ${goal.toLocaleString('fr-FR')}<\/small><\/div>`).join('')}<\/div>` : `<div class="gate" style="--g:#ff5fa2"><h3>👑 Boss final<\/h3><p>Toutes les épreuves sont réussies. Tu es op : à toi de penser la suite avec Tsuna.<\/p><\/div>`;
+        }
+        {
+            const ex = exploits();
+            $('#expn').textContent = `${ex.filter(e => e.ok).length} / ${ex.length} réussis · +150 XP chacun`;
+            $('#expl').innerHTML = ex.map(e => `<div class="bd${e.ok ? ' on' : ''}" style="--r:#ff5fa2"><i>${e.i}<\/i><b>${esc(e.t)}<\/b><small>${esc(e.d)}<\/small><em style="color:#ff5fa2">${e.ok ? 'Réussi · +150 XP' : 'Exploit'}<\/em><\/div>`).join('');
+        }
+        {
+            const b = bonusOf(today()), dd = dayDone(bd, today());
+            $('#qd').innerHTML = QD.map(q => qrow(q, q.v(bd, today()))).join('') + qrow(Object.assign(Object.assign({}, b), { t: '⚡ Défi du jour : ' + b.t }), b.v(bd, today())) + `<div class="qrow chest${dd ? ' ok' : ''}"><span class="qi">${dd ? '🎁' : '🔒'}<\/span><span><b>Coffre du jour<\/b><small>${dd ? 'Ouvert ! Reviens demain pour le prochain.' : 'Finis toutes les quêtes du jour, défi compris, pour l’ouvrir.'}<\/small><\/span><span class="qx">+100<\/span><\/div>`;
+        }
         $('#qw').innerHTML = QW.map(q => qrow(q, q.v(wc))).join('');
         $('#tech').innerHTML = TECHS.map(t => {
             var _a;
             const open = i + 1 >= t.lv, done = (_a = lessons['tech-' + t.id]) === null || _a === void 0 ? void 0 : _a.ok, r = RAR[t.r];
             if (!open)
                 return `<div class="tc lock" style="--r:${r[1]}"><span class="ti">🔒<\/span><div><small style="color:${r[1]}">${r[0]}<\/small><b>Technique secrète<\/b><small>Débloquée au niveau ${t.lv}<\/small><\/div><\/div>`;
-            return `<details class="tc${done ? ' ok' : ''}" style="--r:${r[1]}"><summary><span class="ti">${t.i}<\/span><div><small style="color:${r[1]}">${r[0]} · niveau ${t.lv}<\/small><b>${esc(t.t)}<\/b><small>${done ? 'Testée ✓ +50 XP' : 'Touche pour découvrir'}<\/small><\/div><\/summary><p>${esc(t.x)}<\/p><p class="say">${esc(t.ex)}<\/p><p><b>🎯 Défi :<\/b> ${esc(t.defi)}<\/p><button class="btn" data-tech="${t.id}" ${done ? 'disabled' : ''}>${done ? 'Défi réussi ✓' : 'J’ai réussi le défi (+50 XP)'}<\/button><\/details>`;
+            const n = techN(t.id), m = n >= 3, st = [0, 1, 2].map(k => `<i class="${k < n ? 'on' : ''}">⭐<\/i>`).join('');
+            return `<details class="tc${m ? ' ok' : ''}" style="--r:${r[1]}"><summary><span class="ti">${t.i}<\/span><div><small style="color:${r[1]}">${r[0]} · niveau ${t.lv}<\/small><b>${esc(t.t)}<\/b><small>${m ? 'Maîtrisée ⭐ ' : n ? `Réussie ${n}/3` : 'Touche pour découvrir'}<span class="tstar">${st}<\/span><\/small><\/div><\/summary><p>${esc(t.x)}<\/p><p class="say">${esc(t.ex)}<\/p><p><b>🎯 Défi :<\/b> ${esc(t.defi)}<\/p><button class="btn" data-tech="${t.id}" ${m ? 'disabled' : ''}>${m ? 'Technique maîtrisée ⭐' : `Je l’ai réussie en appel (${n}/3)`}<\/button><\/details>`;
         }).join('');
         const got = BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).length;
         $('#bdgn').textContent = `${got} / ${BADGES.length} débloqués`;
         $('#bdg').innerHTML = BADGES.map(([ic, n, d, r, f]) => { const [v, g] = f(s), ok = v >= g, R = RAR[r]; return `<div class="bd${ok ? ' on' : ''}" style="--r:${R[1]}"><i>${ic}<\/i><b>${n}<\/b><small>${d}<\/small><span class="mbar"><i style="width:${Math.min(100, v / g * 100)}%"><\/i><\/span><em style="color:${R[1]}">${R[0]}${ok ? '' : ` · ${Math.min(v, g)}/${g}`}<\/em><\/div>`; }).join('');
         $('#pk').innerHTML = [[s.n, 'appels'], [s.joint, 'personnes jointes'], [s.oui + s.cmd, 'intéressés'], [s.kg + ' kg', 'promis']].map(([b, t]) => `<div class="k"><b>${esc(b)}<\/b><span>${t}<\/span><\/div>`).join('');
-        $('#lvls').innerHTML = LV.map((l, j) => { const t = TIERS.find(z => z[0] === j), tech = TECHS.find(z => z.lv === j + 1); return `${t ? `<div class="tierh" style="color:${t[2]}">${t[1]}<\/div>` : ''}<div class="lvrow${j === i ? ' on' : ''}${j < i ? ' past' : ''}" style="--t:${tierOf(j)[2]}"><span class="lvn">${j + 1}<\/span><span>${esc(l[1])}${tech ? ` <em>🗝️ ${esc(tech.t)}<\/em>` : ''}<\/span><small>${l[0]} XP<\/small><\/div>`; }).join('');
+        $('#lvls').innerHTML = LV.map((l, j) => { const t = TIERS.find(z => z[0] === j), tech = TECHS.find(z => z.lv === j + 1); const gt = GATES.find(z => z.lv === j); return `${t ? `<div class="tierh" style="color:${t[2]}">${t[1]}${gt ? ' · ⚔️ épreuve' : ''}<\/div>` : ''}<div class="lvrow${j === i ? ' on' : ''}${j < i ? ' past' : ''}" style="--t:${tierOf(j)[2]}"><span class="lvn">${j + 1}<\/span><span>${esc(l[1])}${tech ? ` <em>🗝️ ${esc(tech.t)}<\/em>` : ''}<\/span><small>${l[0]} XP<\/small><\/div>`; }).join('');
         const t = today(), rows = [];
         for (let k = 6; k >= 0; k--) {
             const d = addDays(t, -k);
@@ -929,7 +1134,8 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         }
         const mx = Math.max(DAYGOAL, ...rows.map(r => r[1]));
         $('#w7').innerHTML = rows.map(([d, n]) => `<div><span>${frDate(d)}<\/span><span><i style="width:${n / mx * 100}%;background:${n >= DAYGOAL ? 'var(--gold)' : 'var(--vio)'}"><\/i><\/span><b>${n}<\/b><\/div>`).join('');
-        $('#xpr').innerHTML = Object.values(RES).map(r => `<div class="k" style="border-left:6px solid ${r.c}"><b>+${r.xp}<\/b><span>${r.n}<\/span><\/div>`).join('') + [['+2/kg', 'kilos promis (max +100)'], ['+5/⭐', 'par étoile d’intérêt'], ['+5', 'prénom du décideur'], ['+5', 'email récupéré'], ['+20', 'leçon réussie'], ['+15', 'mission terrain'], ['+100', 'examen de module'], ['+50', 'technique testée'], ['+10 à 50', 'par jour de série'], ['jusqu’à +200', 'par quête']].map(([b, t]) => `<div class="k"><b>${b}<\/b><span>${t}<\/span><\/div>`).join('');
+        $('#bilan').innerHTML = bilanHTML();
+        $('#xpr').innerHTML = Object.values(RES).map(r => `<div class="k" style="border-left:6px solid ${r.c}"><b>+${r.xp}<\/b><span>${r.n}<\/span><\/div>`).join('') + [['+2/kg', 'kilos promis (max +100)'], ['+5/⭐', 'par étoile d’intérêt'], ['+5', 'prénom du décideur'], ['+5', 'email récupéré'], ['+20', 'leçon réussie'], ['+15', 'mission terrain'], ['+100', 'examen de module'], ['+50/+30/+100', 'technique réussie / maîtrisée'], ['+150', 'exploit'], ['+80 à 150', 'défi du jour'], ['+100', 'coffre du jour'], ['+10 à 50', 'par jour de série'], ['jusqu’à +200', 'par quête']].map(([b, t]) => `<div class="k"><b>${b}<\/b><span>${t}<\/span><\/div>`).join('');
     }
     function renderScripts() {
         $('#st').innerHTML = Object.entries(PROD).map(([k, v]) => `<button class="chip${scriptP === k ? ' on' : ''}" data-s="${k}">${v.i} ${v.n}<\/button>`).join('');
@@ -1257,10 +1463,13 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         }
         const te = t.closest('[data-tech]');
         if (te) {
-            toast('+50 XP', 'Technique maîtrisée !');
+            const id = te.dataset.tech, n = techN(id) + 1;
+            if (n > 3)
+                return;
+            toast(n >= 3 ? '⭐ Technique maîtrisée ! +130 XP' : n === 1 ? '+50 XP' : '+30 XP', n >= 3 ? 'Une de plus dans ton arsenal.' : `Réussie ${n}/3`);
             sfx('win');
-            confetti(60);
-            await saveLesson('tech-' + te.dataset.tech, { ok: true });
+            confetti(n >= 3 ? 120 : 40);
+            await saveLesson('tech-' + id, { ok: true, n: n });
             return;
         }
         if (t.id === 'pseudo') {
@@ -1337,6 +1546,9 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                     throw new Error(d.err); return d.r; });
             return Promise.resolve(fn === 'getData' ? JSON.stringify({ calls: [], lessons: {}, prof: null }) : 'ok');
         } };
+    /* barre du bas : sortie de l'en-tête sur téléphone (bug d'affichage Safari/Android) */
+    (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
+        document.body.appendChild(n); })();
     /* installation sur l'écran d'accueil */
     let instEv = null;
     (function () {
