@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <base target="_top">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f0c22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Le Standard">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le Standard</title>
 <meta name="claude:search" content="Outil d'appels de prospection transformé en jeu : une liste de commerçants à appeler chaque jour, des scripts d'appel par produit, un compte rendu rapide après chaque appel, des leçons avec quiz, et des points d'expérience, niveaux et badges. Fond violet nuit, accents dorés, code couleur par résultat d'appel. Ressemble à un CRM de téléprospection façon jeu vidéo.">
@@ -258,6 +265,28 @@ th{background:var(--card2)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* prochain appel + installation */
+.next{display:block;width:100%;text-align:left;border:0;cursor:pointer;color:inherit;font:inherit;margin:4px 0 14px;padding:18px;border-radius:22px;background:linear-gradient(140deg,#3a2a86,#22195a 60%,#1c1740);box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffc23d55}
+.next small{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.next h3{font:800 24px "Baloo 2",sans-serif;margin:4px 0 2px;line-height:1.15}
+.next p{margin:0 0 14px;color:#cfc6ff;font-size:14px}
+.next .big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;background:linear-gradient(135deg,#2fd27a,#16a35a);color:#04150b;font:800 20px "Baloo 2",sans-serif;box-shadow:0 6px 20px #2fd27a55}
+.inst{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:#ffc23d1a;border:1px solid #ffc23d55}
+.inst.on{display:flex}.inst>div{flex:1;font-size:13px;line-height:1.35}.inst b{display:block;font-size:14px;color:var(--gold);margin-bottom:2px}
+.inst .x{background:none;border:0;color:#cfc6ff;font-size:18px;padding:6px;cursor:pointer}
+@media(max-width:600px){
+ header{padding:8px 0 8px;padding-top:calc(8px + env(safe-area-inset-top))}
+ .av{width:44px;height:50px;font-size:20px}.av::after{display:none}
+ .who h1{font-size:17px;line-height:1.1}.who .lv{font-size:12px}.xptxt{font-size:11px}.xpbar{height:9px;margin-top:4px}
+ .ring{width:48px;height:48px}.ring span{width:38px;height:38px;font-size:15px}
+ nav a[data-t="suivi"]{display:none}
+ nav a{font-size:12px;min-height:52px}nav a .e{font-size:22px}
+ [data-v="jour"] .hint{display:none}
+ .sec{font-size:20px;margin:18px 0 8px}
+ main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+@media(display-mode:standalone){.inst{display:none!important}}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -286,6 +315,8 @@ th{background:var(--card2)}
  <div class="banner" id="banner"></div>
 
  <section data-v="jour">
+  <div class="inst" id="inst"><div><b>📲 Mets l'app en plein écran</b><span id="insttxt">Menu du navigateur (⋮ ou ⇧) puis « Ajouter à l'écran d'accueil ». Plus de barre d'adresse !</span></div><button class="btn" id="instgo" style="display:none">Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></div>
+  <div id="next"></div>
   <div class="row">
    <div class="row" id="pf"></div>
    <input class="search" id="q" type="search" placeholder="Chercher un nom ou une ville" aria-label="Chercher">
@@ -665,6 +696,12 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const todo = all.filter(([p, s]) => s.k === 'new' || s.k === 'retry');
         const later = all.filter(([p, s]) => s.k === 'later');
         const done = all.filter(([p, s]) => s.k === 'done');
+        const nx = (due[0] || todo[0]);
+        $('#next').innerHTML = nx ? `<button class="next" data-id="${esc(nx[0].id)}"><small>${due[0] ? '⏰ Rappel prévu' : '🎯 Prochain appel'}<\/small><h3>${esc(nx[0].nom)}<\/h3><p>${PROD[nx[0].p] ? PROD[nx[0].p].i + ' ' + esc(PROD[nx[0].p].n) + ' · ' : ''}${esc(nx[0].ville)}<\/p><span class="big">📞 Appeler maintenant<\/span><\/button>` : '';
+        {
+            const h = $('#lr').previousElementSibling.previousElementSibling;
+            h.style.display = $('#lr').style.display = due.length ? '' : 'none';
+        }
         $('#lr').innerHTML = due.length ? due.map(([p, s]) => card(p, s)).join('') : '<div class="empty">Aucun rappel pour aujourd’hui. 👌<\/div>';
         $('#ln').innerHTML = todo.slice(0, shown).map(([p, s]) => card(p, s)).join('') + (fut.length || later.length ? `<p class="hint" style="margin-top:6px">Plus tard : ${fut.length} rappel(s) prévu(s) après aujourd'hui, ${later.length} à réessayer demain.<\/p>` : '') || '<div class="empty">Liste terminée ! Demande à Tsuna de nouveaux numéros. 🎉<\/div>';
         $('#more').style.display = todo.length > shown ? '' : 'none';
@@ -1084,7 +1121,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     document.addEventListener('click', async (e) => {
         var _a, _b;
         const t = e.target;
-        const pc = t.closest('.pc');
+        const pc = t.closest('.pc,.next');
         if (pc) {
             openCall(pc.dataset.id);
             return;
@@ -1300,6 +1337,30 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                     throw new Error(d.err); return d.r; });
             return Promise.resolve(fn === 'getData' ? JSON.stringify({ calls: [], lessons: {}, prof: null }) : 'ok');
         } };
+    /* installation sur l'écran d'accueil */
+    let instEv = null;
+    (function () {
+        let off = false;
+        try {
+            off = localStorage.getItem('ls-inst') === 'non';
+        }
+        catch (e) { }
+        const sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+        if (!off && !sa && innerWidth < 700)
+            $('#inst').classList.add('on');
+        if (/iPhone|iPad/.test(navigator.userAgent))
+            $('#insttxt').textContent = 'Touche le bouton Partager (carré avec une flèche) puis « Sur l’écran d’accueil ». Plus de barre d’adresse !';
+        addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('#instgo').style.display = ''; });
+        $('#instgo').onclick = () => { if (instEv) {
+            instEv.prompt();
+            instEv = null;
+            $('#inst').classList.remove('on');
+        } };
+        $('#instx').onclick = () => { $('#inst').classList.remove('on'); try {
+            localStorage.setItem('ls-inst', 'non');
+        }
+        catch (e) { } };
+    })();
     route();
     renderScripts();
     renderAll();
