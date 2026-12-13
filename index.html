@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le Standard</title>
+<meta name="claude:search" content="Outil d'appels de prospection transformé en jeu : une liste de commerçants à appeler chaque jour, des scripts d'appel par produit, un compte rendu rapide après chaque appel, des leçons avec quiz, et des points d'expérience, niveaux et badges. Fond violet nuit, accents dorés, code couleur par résultat d'appel. Ressemble à un CRM de téléprospection façon jeu vidéo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+--bg:#0f0c22;--card:#1c1740;--card2:#28215a;
+--ink:#f5f2ff;--mute:#aaa3d4;--line:#3b3370;
+--gold:#ffc23d;--goldink:#2e1d00;--vio:#8f7bff;--pink:#ff5fa2;--cyan:#3de0ff;
+--ok:#1fa463;--warn:#f08c00;--bad:#e03e3e;--grey:#8a8fa3;--blue:#2f8cf0}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#3a1d7a55,transparent 60%),radial-gradient(900px 500px at -10% 30%,#0e5a7a33,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{color:#fff;padding:20px 0 0;position:relative;overflow:hidden;background:linear-gradient(135deg,#2a1466 0%,#1a1250 45%,#0f2b5c 100%)}
+header::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(#ffffff55 1px,transparent 1.5px),linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:46px 46px,32px 32px,32px 32px;background-position:7px 11px,0 0,0 0;mask-image:linear-gradient(#000,transparent 95%);pointer-events:none}
+header::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(#ffc23d55,transparent 65%);filter:blur(10px);animation:pulse 5s ease-in-out infinite;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.15);opacity:.7}}
+header .wrap{position:relative;z-index:1}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.av{width:76px;height:84px;background:linear-gradient(160deg,#ffe08a,#ffb300 55%,#e07b00);color:var(--goldink);display:grid;place-items:center;font:800 34px "Baloo 2";flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);filter:drop-shadow(0 0 14px #ffc23daa);position:relative}
+.av::after{content:"LVL";position:absolute;bottom:14px;font:800 10px Nunito;letter-spacing:1px;opacity:.7}
+.who{flex:1}
+.who h1{font-size:clamp(26px,5vw,38px)}
+.who .lv{color:#d8d0ff;font-weight:700}
+.pseudo{background:none;border:0;padding:0;color:#fff;font:inherit;text-decoration:underline dotted #ffffff66}
+.xpbar{height:16px;border-radius:9px;background:#00000055;box-shadow:inset 0 0 0 1px #ffffff22;overflow:hidden;margin-top:8px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a00,#ffc23d,#fff1b0);border-radius:9px;transition:width .8s cubic-bezier(.2,.9,.3,1.2);position:relative;box-shadow:0 0 12px #ffc23d}
+.xpbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffaa 50%,transparent 70%);background-size:200% 100%;animation:shine 2.4s linear infinite}
+@keyframes shine{from{background-position:200% 0}to{background-position:-100% 0}}
+.xptxt{font-size:13px;color:#cfc8f5;margin-top:4px}
+.quest{background:#ffffff12;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:20px;padding:12px 16px;min-width:250px;display:flex;gap:14px;align-items:center}
+.ring{width:66px;height:66px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff22 0);box-shadow:0 0 16px #ffc23d55}
+.ring span{width:52px;height:52px;border-radius:50%;background:#1a1250;display:grid;place-items:center;font:800 20px "Baloo 2";color:var(--gold)}
+.quest b{font:800 24px "Baloo 2";color:#fff;display:block}
+.quest small{display:block;color:#cfc8f5}
+.combo{display:none;margin-top:6px;background:linear-gradient(90deg,var(--pink),#ff9a3d);color:#fff;border-radius:99px;padding:2px 12px;font:800 14px Nunito;width:max-content;animation:pop .4s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}}
+nav{display:flex;gap:6px;margin-top:18px;overflow-x:auto;padding-bottom:12px}
+nav a{flex:none;color:#d8d0ff;text-decoration:none;padding:10px 16px;border-radius:14px;font-weight:800;min-height:44px;border:1px solid #ffffff22;background:#ffffff0d;transition:.2s}
+nav a:hover{background:#ffffff1f}
+nav a.on{background:linear-gradient(135deg,var(--gold),#ff9a3d);color:var(--goldink);border-color:transparent;box-shadow:0 4px 18px #ffc23d66}
+@media(max-width:600px){nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#120e2ef2;backdrop-filter:blur(10px);border-top:1px solid #ffffff22;justify-content:space-between;gap:2px}nav a{flex:1;padding:6px 2px;font-size:11px;text-align:center;display:grid;place-items:center;border:0;background:none}nav a .e{font-size:22px;line-height:1}main{padding-bottom:110px!important}header{padding-bottom:14px}}
+nav a .e{margin-right:4px}
+main{padding:20px 0 60px}
+section[data-v]{display:none}section.on{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:700;min-height:44px}
+.chip.on{background:linear-gradient(135deg,var(--vio),var(--pink));border-color:transparent;color:#fff;box-shadow:0 4px 14px #8f7bff55}
+.search{flex:1;min-width:180px;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px;min-height:44px}
+.list{display:grid;gap:10px;margin-top:14px}
+.pc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);background:linear-gradient(90deg,color-mix(in srgb,var(--pcol) 18%,var(--card)),var(--card) 40%);border-radius:18px;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--pcol);text-align:left;width:100%;transition:transform .15s,box-shadow .15s}
+.pc:hover{transform:translateY(-2px);box-shadow:0 8px 24px #0008,0 0 0 1px var(--pcol)}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--card2);box-shadow:inset 0 0 0 1px #ffffff1a}
+.pc h3{font-size:19px}
+.pc .meta{color:var(--mute);font-size:14px}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800;color:#fff}
+.go{background:linear-gradient(135deg,#ffd45c,#ff9a3d);color:var(--goldink);border:0;border-radius:12px;padding:10px 18px;font-weight:800;min-height:44px;box-shadow:0 4px 14px #ff9a3d55;display:grid;place-items:center}
+.sec{font:800 26px "Baloo 2";margin:28px 0 4px;color:#fff;text-shadow:0 0 18px #8f7bff88}
+.hint{color:var(--mute);font-size:14px;margin:0}
+.empty{background:var(--card);border-radius:16px;padding:24px;text-align:center;color:var(--mute)}
+.banner{background:var(--warn);color:#2a1700;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:12px;display:none}
+/* fiche d'appel */
+dialog{border:0;padding:0;border-radius:22px;background:var(--bg);color:var(--ink);width:min(720px,96vw);max-height:94vh}
+dialog::backdrop{background:#05031acc;backdrop-filter:blur(4px)}
+dialog[open]{animation:pop .3s}
+dialog{border:1px solid var(--line)!important;box-shadow:0 30px 80px #000c}
+.dh{background:linear-gradient(135deg,#2a1466,#0f2b5c);color:#fff;padding:18px 20px;position:sticky;top:0;z-index:2}
+.dh h2{font-size:28px}
+.dh .meta{color:#cfc8f5}
+.x{position:absolute;right:12px;top:12px;background:#ffffff22;color:#fff;border:0;border-radius:12px;width:44px;height:44px;font-size:22px}
+.db{padding:16px 20px 24px;display:grid;gap:14px}
+.tel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:12px 14px}
+.tel a{font:800 28px "Baloo 2";color:var(--ink);text-decoration:none;letter-spacing:.5px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:800;min-height:44px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.res button{border:3px solid transparent;border-radius:16px;padding:10px 12px;font-weight:800;color:#fff;min-height:64px;text-align:left;transition:transform .12s;box-shadow:inset 0 -4px 0 #0003}
+.res button:hover{transform:translateY(-2px)}
+.res button.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold),0 0 22px var(--gold);transform:scale(1.03)}
+.res small{display:block;font-weight:600;opacity:.9;font-size:13px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+label input,label textarea,label select{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px;font-size:16px;font-weight:400}
+.stars button{background:none;border:0;font-size:30px;padding:0 2px;color:var(--line);min-width:40px;min-height:44px}
+.stars button.on{color:var(--gold)}
+.hist{background:var(--card);border-radius:14px;padding:10px 14px;font-size:14px}
+.hist div{padding:4px 0;border-bottom:1px solid var(--line)}.hist div:last-child{border:0}
+.save{background:linear-gradient(135deg,#2fd07f,#16a35f);color:#fff;border:0;border-radius:16px;padding:14px;font:800 22px "Baloo 2";min-height:60px;box-shadow:0 6px 22px #1fa46377,inset 0 -4px 0 #0003}
+.save:disabled{background:var(--grey);opacity:.6}
+.scr{background:var(--card);border-radius:16px;padding:14px 16px}
+.scr h4{margin:12px 0 4px;font-size:15px;color:var(--vio)}
+.scr p{margin:0 0 6px}
+.say{border-left:4px solid var(--gold);padding:6px 10px;background:var(--card2);border-radius:0 10px 10px 0;font-size:17px}
+.stp{padding:4px 0 10px;border-bottom:1px dashed var(--line)}.stp:last-child{border:0}
+.tip{color:var(--mute);font-size:14px}
+.goal{background:#ffc23d33;border-radius:10px;padding:8px 12px;font-weight:700}
+.br{display:grid;gap:6px;margin-top:6px}.br div{display:grid;gap:2px;font-size:15px;padding:6px 10px;border-radius:10px;background:var(--card2)}.br b{color:var(--vio)}
+.sep{font:800 20px "Baloo 2"!important;color:var(--ink)!important;margin-top:18px!important}
+/* scripts */
+.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.obj{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px}
+.obj div{background:var(--card);border-radius:14px;padding:12px 14px}
+.obj b{display:block;color:var(--bad)}
+/* leçons */
+.les{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.lc{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:8px;align-content:start;border:3px solid transparent}
+.lc.done{border-color:var(--ok)}
+.lc h3{font-size:21px}
+.lc .n{font:800 14px Nunito;color:var(--vio)}
+.qz{display:grid;gap:6px}
+.qz button{text-align:left;border:2px solid var(--line);background:var(--card2);border-radius:10px;padding:10px;min-height:44px}
+.qz button.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.qz button.badc{background:var(--bad);color:#fff;border-color:var(--bad)}
+/* formation */
+.fhero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:linear-gradient(135deg,#3a1d7a,#0f2b5c);border:1px solid #ffffff22;border-radius:22px;padding:20px;margin-bottom:16px}
+.fhero h2{font-size:clamp(28px,5vw,40px)}.fhero p{margin:6px 0 0;color:#d8d0ff;max-width:60ch}
+.fstat{display:grid;grid-template-columns:auto auto;gap:2px 8px;align-items:baseline}.fstat b{font:800 30px "Baloo 2";color:var(--gold);text-align:right}.fstat small{color:#cfc8f5}
+.path{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.mcard{display:flex;gap:14px;align-items:center;text-align:left;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:16px;transition:transform .15s}
+.mcard:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 10px 30px #0008}
+.mcard.ok{box-shadow:0 0 0 2px var(--gold) inset}.mcard.lock{opacity:.45;cursor:not-allowed}
+.mi{font-size:34px;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:#ffffff10;flex:none}
+.mt{display:grid;gap:3px;flex:1}.mt b{font:800 21px "Baloo 2"}.mt small{color:var(--mute)}
+.mbar{display:block;height:8px;border-radius:6px;background:#00000055;overflow:hidden;margin-top:4px}.mbar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--pink))}
+.mhead{display:flex;gap:14px;align-items:center;margin:16px 0}.mhead h2{font-size:32px}
+.llist{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.lrow b{display:block;font-size:17px}.lrow small{color:var(--mute)}
+.lrow .num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-weight:800}
+.lrow.ok .num{background:var(--ok);color:#fff}.lrow.exam{border-color:var(--gold);background:linear-gradient(90deg,#ffc23d22,var(--card))}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:14px;display:grid;gap:10px}
+.lesson h2{font-size:clamp(28px,5vw,38px)}.lesson .n{color:var(--vio);font-weight:800}
+.lesson .intro{font-size:18px;margin:0}.lesson h4{font:800 20px "Baloo 2";margin:10px 0 0;color:var(--gold)}
+.lesson ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.ex2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.exg,.exb{border-radius:14px;padding:12px 14px}.exg{background:#1fa46322;border:1px solid #1fa46388}.exb{background:#e03e3e22;border:1px solid #e03e3e88}.ex2 p{margin:4px 0 0}
+.ret{background:#ffc23d22;border:1px solid #ffc23d88;border-radius:14px;padding:12px 14px}
+.qblk{display:grid;gap:6px}
+.qres{border-radius:14px;padding:12px 14px;font-weight:800}.qres.ok{background:var(--ok);color:#fff}.qres.ko{background:#e03e3e33}
+.mis{background:linear-gradient(135deg,#3de0ff22,#8f7bff22);border:1px solid #3de0ff66;border-radius:14px;padding:12px 14px}.mis p{margin:4px 0 8px}.mis.ok{border-color:var(--ok)}
+.center{text-align:center}.big{font:800 64px "Baloo 2";color:var(--gold);margin:0}
+@media(max-width:600px){.fhero{grid-template-columns:1fr}.lrow{grid-template-columns:auto minmax(0,1fr) auto}.lrow .go{display:none}.lrow::after{content:"›";font-size:28px;color:var(--mute)}}
+/* progrès */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:14px}
+.k b{display:block;font:800 34px "Baloo 2";color:var(--gold);text-shadow:0 0 18px #ffc23d55}
+.k span{color:var(--mute);font-size:14px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.bd{background:var(--card);border-radius:16px;padding:14px;text-align:center;opacity:.45;filter:grayscale(1)}
+.bd.on{opacity:1;filter:none;background:radial-gradient(circle at 50% 20%,#ffc23d33,var(--card) 70%);box-shadow:0 0 0 2px var(--gold) inset,0 0 20px #ffc23d33}
+.bd.on i{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.bd i{font-style:normal;font-size:36px;display:block}
+.bd b{display:block;font-size:15px}
+.bd small{color:var(--mute);font-size:13px}
+.bars{display:grid;gap:6px}
+.bars div{display:grid;grid-template-columns:70px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:18px;border-radius:6px;background:var(--vio)}
+.lvls{display:flex;gap:6px;flex-wrap:wrap}
+.lvls span{background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:700}
+.lvls span.on{background:var(--gold);color:var(--goldink)}
+/* jeu */
+.av{background:linear-gradient(160deg,#fff8,var(--tier,#ffc23d) 45%,#0006)!important;filter:drop-shadow(0 0 14px var(--tier,#ffc23d))!important}
+.rk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#241a55;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 30%,#1a1250),#141030);border:1px solid color-mix(in srgb,var(--t) 60%,transparent);border-radius:22px;padding:16px;box-shadow:0 0 30px color-mix(in srgb,var(--t) 25%,transparent)}
+.rk small{color:var(--mute)}.rk h2{font-size:28px;margin:2px 0 6px}
+.rkb{width:72px;height:80px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#fff,var(--t) 45%,#0008);display:grid;place-items:center;font:800 32px "Baloo 2";color:#1a1030}
+.flame{grid-column:1/-1;display:flex;gap:10px;align-items:baseline;background:#ff5f1f22;border-radius:14px;padding:8px 12px}.flame b{font:800 24px "Baloo 2";color:#ff9a3d}
+.qlist,.tlist{display:grid;gap:8px}
+.qrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.qrow.ok{border-color:var(--ok);background:linear-gradient(90deg,#1fa46322,var(--card))}
+.qi{font-size:26px}.qrow b{display:block}.qrow small{color:var(--mute);font-size:13px}
+.qx{font:800 18px "Baloo 2";color:var(--gold);background:#ffc23d1a;border-radius:10px;padding:4px 10px}
+.tc{background:var(--card);border:1px solid color-mix(in srgb,var(--r) 50%,var(--line));border-radius:16px;padding:12px 14px;box-shadow:inset 4px 0 0 var(--r)}
+.tc summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none}.tc summary::-webkit-details-marker{display:none}
+.tc.lock{display:flex;gap:12px;align-items:center}.tc>div{display:block}.tc b{display:block;font:800 18px "Baloo 2"}.tc small{display:block;color:var(--mute);font-size:13px}
+.ti{font-size:30px;width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--r) 18%,transparent);flex:none}
+.tc.lock{opacity:.55}.tc.ok{box-shadow:inset 4px 0 0 var(--ok),0 0 0 1px var(--ok)}
+.tc p{margin:10px 0 0}
+.bd{display:grid;gap:4px;justify-items:center;border:1px solid color-mix(in srgb,var(--r) 40%,var(--line))}
+.bd em{font-style:normal;font-size:11px;font-weight:800}
+.bd .mbar{width:100%;height:5px}.bd.on .mbar{display:none}
+.bd.on{box-shadow:0 0 0 2px var(--r) inset,0 0 18px color-mix(in srgb,var(--r) 35%,transparent)!important;background:radial-gradient(circle at 50% 20%,color-mix(in srgb,var(--r) 25%,transparent),var(--card) 70%)!important}
+.lvpath{display:grid;gap:4px}
+.tierh{font:800 16px "Baloo 2";margin:10px 0 2px;letter-spacing:.5px}
+.lvrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:6px 12px;font-size:14px;opacity:.6}
+.lvrow.past{opacity:.9}.lvrow.on{opacity:1;box-shadow:0 0 0 2px var(--t),0 0 16px color-mix(in srgb,var(--t) 40%,transparent)}
+.lvn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:color-mix(in srgb,var(--t) 30%,transparent);color:var(--t)}
+.lvrow em{font-style:normal;color:var(--gold);font-size:12px;display:block}.lvrow small{color:var(--mute)}
+/* suivi */
+caption.empty{caption-side:top}table:has(caption){background:none}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--card2)}
+.scroll{overflow-x:auto}
+.toast{background:linear-gradient(135deg,#ffe08a,#ffb300)!important;box-shadow:0 0 40px #ffc23daa!important;position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(140%);background:var(--gold);color:var(--goldink);padding:14px 22px;border-radius:18px;font:800 22px "Baloo 2";box-shadow:0 10px 30px #0006;transition:transform .35s;z-index:50;text-align:center;max-width:92vw}
+.toast{opacity:0;visibility:hidden}.toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.toast small{display:block;font:700 14px Nunito}
+.cf{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.lvup{position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:55;display:grid;place-items:center;background:#05031acc;animation:fade 2.6s forwards;pointer-events:none}
+.lvup div{font:800 clamp(40px,10vw,84px) "Baloo 2";color:var(--gold);text-shadow:0 0 30px #ffc23d,0 0 60px #ff9a3d;text-align:center;animation:pop .5s}
+.lvup small{display:block;font:800 22px Nunito;color:#fff;text-shadow:none}
+@keyframes fade{0%,80%{opacity:1}100%{opacity:0}}
+
+/* ===== téléphone ===== */
+.callbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:linear-gradient(135deg,#2fd07f,#16a35f);color:#fff!important;border-radius:16px;padding:14px;font:800 24px "Baloo 2"!important;text-decoration:none;box-shadow:0 6px 22px #1fa46366}
+.pcall{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#ffd45c,#ff9a3d);box-shadow:0 4px 14px #ff9a3d55;flex:none}
+.pc .pcall{display:none}
+@media(max-width:600px){
+ body{font-size:15px}
+ header{padding:12px 0 12px}
+ .top{gap:10px;flex-wrap:nowrap}
+ .av{width:52px;height:58px;font-size:24px}.av::after{bottom:9px;font-size:8px}
+ .who h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .lv,.xptxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .lv{font-size:13px}.xptxt{font-size:12px}.xpbar{height:12px;margin-top:5px}
+ .quest{min-width:0;width:auto;flex:none;padding:0;border-radius:50%;background:none;border:0;backdrop-filter:none}
+ .quest>div:last-child{display:none}
+ .ring{width:58px;height:58px}.ring span{width:46px;height:46px;font-size:18px}
+ .wrap{padding:0 12px}
+ main{padding-top:12px}
+ .banner{font-size:13px;padding:8px 12px}
+ #pf{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}#pf::-webkit-scrollbar{display:none}
+ #pf .chip,#st .chip{flex:none;padding:6px 12px;min-height:40px}
+ #st{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .search{min-width:0;width:100%}
+ .sec{font-size:22px;margin-top:20px}
+ .pc{grid-template-columns:auto minmax(0,1fr) auto;padding:10px 12px;gap:10px}
+ .pc .go{display:none}.pc .pcall{display:grid}
+ .pc h3{font-size:17px}.pc .meta{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .ico{width:40px;height:40px;font-size:20px}
+ dialog{width:100vw;max-width:100vw;height:100vh;max-height:100vh;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ dialog[open]{display:flex;flex-direction:column}
+ #dc{display:flex;flex-direction:column;min-height:100%}
+ .dh{padding:12px 64px 12px 16px}.dh h2{font-size:22px}.dh .meta{font-size:13px}
+ .db{padding:12px 14px 0;gap:12px;flex:1}
+ .tel{padding:10px;flex-direction:column;align-items:stretch}
+ .res{grid-template-columns:1fr 1fr;gap:6px}
+ .res button{min-height:54px;padding:8px 10px;font-size:15px}.res small{font-size:11px}
+ .stars button{font-size:34px;min-width:48px}
+ .f{grid-template-columns:1fr}
+ .savebar{position:sticky;bottom:0;margin:0 -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#0f0c22f2;backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+ .save{width:100%}
+ .toast{bottom:90px;font-size:18px}
+ .lesson{padding:14px;border-radius:18px}.lesson .intro{font-size:16px}
+ .path{grid-template-columns:1fr}.mcard{padding:12px}.mi{width:52px;height:52px;font-size:28px}
+ .kpis{grid-template-columns:1fr 1fr}.k b{font-size:28px}
+ .badges{grid-template-columns:repeat(3,minmax(0,1fr))}.bd{padding:10px 6px}.bd i{font-size:28px}.bd small{display:none}
+ .scr{padding:12px}.say{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top">
+  <div class="av" id="av">1</div>
+  <div class="who">
+   <h1>Salut <button class="pseudo" id="pseudo" title="Changer de pseudo">Champion</button></h1>
+   <div class="lv" id="lvname">Niveau 1 · Bleu du téléphone</div>
+   <div class="xpbar"><i id="xpbar" style="width:0%"></i></div>
+   <div class="xptxt" id="xptxt">0 XP</div>
+  </div>
+  <div class="quest"><div class="ring" id="ring" style="--p:0"><span id="qn">0</span></div><div><small>Quête du jour</small><b id="qnum">0 / 15 appels</b><small id="qtxt">appels passés aujourd'hui</small><div class="combo" id="combo"></div></div></div>
+ </div>
+ <nav>
+  <a href="#jour" data-t="jour"><span class="e">📞</span>Appels</a>
+  <a href="#scripts" data-t="scripts"><span class="e">📜</span>Scripts</a>
+  <a href="#apprendre" data-t="apprendre"><span class="e">🎓</span>Apprendre</a>
+  <a href="#progres" data-t="progres"><span class="e">🏆</span>Progrès</a>
+  <a href="#suivi" data-t="suivi"><span class="e">📊</span>Suivi</a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <div class="banner" id="banner"></div>
+
+ <section data-v="jour">
+  <div class="row">
+   <div class="row" id="pf"></div>
+   <input class="search" id="q" type="search" placeholder="Chercher un nom ou une ville" aria-label="Chercher">
+  </div>
+  <h2 class="sec">⏰ Rappels prévus</h2>
+  <p class="hint">Les gens à rappeler aujourd'hui ou en retard. Ils passent en premier.</p>
+  <div class="list" id="lr"></div>
+  <h2 class="sec">🎯 À appeler</h2>
+  <p class="hint">Dans l'ordre : les dattes d'abord (Ramadan), puis l'huile d'olive, la vanille et la figue de Barbarie.</p>
+  <div class="list" id="ln"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="more">Voir plus</button></div>
+  <h2 class="sec">✅ Déjà faits</h2>
+  <p class="hint">Terminés : oui, non, mauvais numéro, ou 3 essais sans réponse.</p>
+  <div class="list" id="ld"></div>
+ </section>
+
+ <section data-v="scripts">
+  <div class="tabs2" id="st"></div>
+  <div id="sbody"></div>
+  <h2 class="sec">🛡️ Quand on te dit…</h2>
+  <div class="obj" id="objs"></div>
+ </section>
+
+ <section data-v="apprendre">
+  <div id="les"></div>
+ </section>
+
+ <section data-v="progres">
+  <div id="rank"></div>
+  <h2 class="sec">☀️ Quêtes du jour</h2><p class="hint">Remises à zéro chaque jour à minuit.</p>
+  <div class="qlist" id="qd"></div>
+  <h2 class="sec">🗓️ Quêtes de la semaine</h2><p class="hint">Du lundi au dimanche. Grosses récompenses.</p>
+  <div class="qlist" id="qw"></div>
+  <h2 class="sec">🗝️ Techniques secrètes</h2><p class="hint">Des techniques de vendeurs pros, débloquées en montant de niveau. Teste-les en vrai : +50 XP par défi réussi.</p>
+  <div class="tlist" id="tech"></div>
+  <h2 class="sec">🏅 Badges</h2><p class="hint" id="bdgn"></p>
+  <div class="badges" id="bdg"></div>
+  <h2 class="sec">📈 Tes chiffres</h2>
+  <div class="kpis" id="pk"></div>
+  <h2 class="sec" style="font-size:20px">Appels des 7 derniers jours</h2>
+  <div class="bars" id="w7"></div>
+  <h2 class="sec">🪜 Les 20 niveaux</h2>
+  <div class="lvpath" id="lvls"></div>
+  <h2 class="sec">💡 Comment gagner des XP</h2>
+  <div class="kpis" id="xpr"></div>
+ </section>
+
+ <section data-v="suivi">
+  <div class="kpis" id="sk"></div>
+  <h2 class="sec">🔥 Intéressés et précommandes</h2>
+  <div class="scroll"><table class="stack" id="tint"></table></div>
+  <h2 class="sec">Tous les appels</h2>
+  <div class="row" style="margin:6px 0 10px"><button class="btn" id="csv">Copier tout (CSV pour tableur)</button><span class="hint" id="csvok"></span></div>
+  <div class="scroll"><table class="stack" id="tall"></table></div>
+ </section>
+</main>
+
+<dialog id="dlg"><div id="dc"></div></dialog>
+<div class="toast" id="toast"></div>
+<script>
+if(!Array.prototype.flatMap){Array.prototype.flatMap=function(f,t){return [].concat.apply([],this.map(f,t))}}
+if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).forEach(function(p){o[p[0]]=p[1]});return o}}
+"use strict";
+{
+    let PROS = [];
+    const PROD = {
+        d: { n: 'Dattes', i: '🌴', c: '#b5651d' },
+        h: { n: "Huile d'olive", i: '🫒', c: '#6b8e23' },
+        v: { n: 'Vanille', i: '🍦', c: '#8e5cd9' },
+        f: { n: 'Figue de Barbarie', i: '🌵', c: '#d6336c' }
+    };
+    const RES = {
+        nr: { e: '📵', n: 'Pas de réponse', s: 'Ça sonne dans le vide', c: 'var(--grey)', xp: 5 },
+        rep: { e: '📼', n: 'Répondeur', s: 'Message laissé ou pas', c: '#6c7389', xp: 5 },
+        faux: { e: '❌', n: 'Mauvais numéro', s: 'Numéro faux ou fermé', c: '#3d4152', xp: 5 },
+        non: { e: '👎', n: 'Pas intéressé', s: 'Un vrai non', c: 'var(--bad)', xp: 10 },
+        rap: { e: '⏰', n: 'À rappeler', s: 'Pas dispo, rappeler', c: 'var(--warn)', xp: 15 },
+        oui: { e: '🔥', n: 'Intéressé', s: 'Veut l’offre ou en savoir plus', c: 'var(--ok)', xp: 30 },
+        cmd: { e: '💰', n: 'Précommande !', s: 'Il veut commander', c: '#c98a00', xp: 100 }
+    };
+    const DAYGOAL = 15;
+    const COMMUN = {
+        standard: ['Franchir le standard', 'Si quelqu’un d’autre décroche. Parle comme si c’était normal qu’on te passe le patron : calme et sûr de toi.',
+            'Bonjour, [prénom] du Comptoir d’Or. Vous pouvez me passer le responsable des achats, s’il vous plaît ? C’est monsieur ou madame comment, déjà ?',
+            [['« C’est à quel sujet ? »', '« C’est au sujet de ses [produit] de Tunisie, en direct. » (Court, comme si c’était déjà en cours.)'],
+                ['« Il n’est pas là »', '« Il est là demain matin vers 10 h ? Parfait, je rappelle à ce moment-là. C’est quoi son prénom ? » Tu proposes l’heure, tu ne la demandes pas. Résultat « À rappeler ».'],
+                ['« Envoyez un mail »', '« Avec plaisir. C’est à quelle adresse, et à l’attention de qui ? » Puis tu le rappelles lui directement.']]],
+        repondeur: ['Message sur répondeur', 'Seulement au 2e essai. 15 secondes, avec une raison de rappeler.',
+            'Bonjour, [prénom] du Comptoir d’Or. C’est au sujet de vos [produit] : on a une offre en direct de Tunisie pour les pros. Je vous rappelle demain à 10 h. Bonne journée !', []],
+        rappel: ['Quand tu rappelles quelqu’un', 'Relis la fiche avant : son prénom, ses chiffres, ce qu’il a dit. Rappelle à l’heure prévue, pile.',
+            'Bonjour [son prénom], [prénom] du Comptoir d’Or. Comme prévu, je vous appelle pour fixer votre quantité. Vous avez pu regarder l’offre ?',
+            [['« Pas encore regardé »', '« Pas de souci, je vous la résume en 20 secondes. » Redonne le prix et la date limite, puis repose la question de quantité.'],
+                ['« Oui, c’est bien »', '« Super. On part sur combien pour commencer ? » Puis « Prendre la précommande ».'],
+                ['« J’hésite »', '« Qu’est-ce qui vous fait hésiter ? » Écoute, réponds, puis : « Et si on démarre petit pour tester ? »']]],
+        commande: ['Prendre la précommande', 'Quand il dit oui. Ne parle plus de l’offre : remplis la fiche, résultat « Précommande ».',
+            'Parfait, je note. Combien de [unité] ? Le nom de la société et l’adresse de livraison ? Je vous envoie le bon de précommande par email avec l’acompte de 30 %, et l’équipe vous confirme la date de livraison. Merci pour votre confiance !',
+            [['Il demande une date de livraison précise', '« L’équipe vous la confirme par écrit, je préfère ne pas vous dire une bêtise. »'],
+                ['Il demande une remise', '« Je note et je demande pour vous. » Ne promets jamais de remise toi-même.']]]
+    };
+    const SCRIPTS = {
+        d: { titre: 'Dattes de Tunisie pour le Ramadan', cible: 'Grossistes, boucheries halal, épiceries orientales', unite: 'kilos', prod: 'dattes',
+            but: 'Repartir avec une quantité (kg) et une précommande, ou au minimum son email et un rappel à une heure que TU proposes. La vraie date limite : les précommandes ferment le 15 janvier.',
+            etapes: [
+                ['L’accroche (10 secondes)', 'Ne demande pas « vous avez deux minutes ? » : c’est la porte ouverte au « non ». Donne une raison et une durée courte.',
+                    'Bonjour, [prénom] du Comptoir d’Or. Je vous appelle pour une raison précise : vos dattes pour le Ramadan. Je vous prends 30 secondes, et vous me dites si ça vaut le coup d’aller plus loin. Ça marche ?',
+                    [['« Allez-y »', 'Passe aux questions.'], ['« Je suis occupé »', '« Je vous rappelle demain à 10 h, ça vous va ? » Tu proposes l’heure. Résultat « À rappeler ».']]],
+                ['Les questions : c’est lui qui parle', 'Le but est de trouver SON intérêt : sa marge, ses ruptures, la qualité. Note chaque chiffre.',
+                    'Pendant le Ramadan, vous vendez à peu près combien de kilos de dattes ? Vous les prenez chez qui en ce moment ? Et vous les revendez combien le kilo ? L’an dernier, vous avez eu des ruptures, ou des soucis de prix ou de qualité ?',
+                    [['Il donne ses volumes', 'Note-les dans « Kilos ». C’est l’info la plus importante pour Tsuna.'], ['Il donne son prix de revente', 'Note-le : tu vas lui parler de SA marge juste après.'], ['Il a eu un souci (rupture, prix, qualité)', 'C’est ton argument : « Justement, c’est pour ça qu’on vous appelle. »']]],
+                ['L’offre : répète ses mots, parle de sa marge', 'Reformule ce qu’il a dit, puis l’offre en une phrase, puis ce qu’il gagne. Fais le calcul devant lui.',
+                    'Si je résume, vous faites environ [X] kilos et vous les revendez [Y] € le kilo. On vous les fait à 6 € HT le kilo, en direct de Tunisie, sans intermédiaire, et on a quelqu’un sur place qui contrôle la qualité. Sur [X] kilos, ça vous laisse une belle marge. Et pour tester, le minimum est de 5 kilos seulement.',
+                    [['« Pour un gros volume ? »', '« On peut livrer par palette. Combien vous en prendriez ? Je note et l’équipe vous fait un prix. »'], ['« Quelle variété ? »', 'Si tu n’es pas sûr : « Je vous envoie la fiche avec les variétés et les formats. » N’invente jamais.']]],
+                ['La question test', 'Avant de conclure, vérifie s’il est chaud. Cette question fait parler de quantité sans pression.',
+                    'Si la qualité vous plaît, vous partiriez sur combien de kilos pour le Ramadan ?',
+                    [['Il donne un chiffre', 'Il est chaud : passe à la conclusion avec ce chiffre.'], ['« Je dois voir »', '« Bien sûr. Qu’est-ce que vous avez besoin de voir ? » (le prix écrit, la fiche, son associé…)']]],
+                ['Conclure : tu proposes, il choisit', 'Jamais « quand est-ce que je vous rappelle ? ». Tu donnes deux options précises, avec une raison et la date limite.',
+                    'Les précommandes ferment le 15 janvier pour être prêtes avant le Ramadan. Je vous réserve 20 kilos ou 50 kilos ?',
+                    [['Il choisit', 'Passe à « Prendre la précommande ».'], ['« Envoyez-moi d’abord l’offre »', '« Je vous l’envoie tout de suite. C’est quelle adresse ? Je vous rappelle jeudi à 10 h pour fixer votre quantité, ça vous va ? » Résultat « Intéressé » avec la date.']]]
+            ] },
+        h: { titre: 'Huile d’olive de Tunisie', cible: 'Épiceries fines, restos libanais, grecs, tunisiens, cavistes', unite: 'bouteilles ou bidons', prod: 'huile d’olive',
+            but: 'Savoir combien d’huile il consomme ou vend, et repartir avec une première commande test, ou son email et un rappel à une heure que TU proposes.',
+            etapes: [
+                ['L’accroche', 'Restos : entre 15 h et 17 h, jamais pendant le service.',
+                    'Bonjour, [prénom] du Comptoir d’Or. Je vous appelle pour une raison précise : votre huile d’olive. Je vous prends 30 secondes, et vous me dites si ça vaut le coup d’en parler. Ça marche ?',
+                    [['« On est en plein service »', '« Je vous rappelle à 15 h 30, ça vous va ? » Résultat « À rappeler ».']]],
+                ['Les questions', 'Un resto pense en litres et en coût. Une épicerie pense à ce qu’elle revend et à sa marge.',
+                    'Resto : vous utilisez combien de litres d’huile d’olive par semaine ? Vous la payez combien le litre en ce moment ? Épicerie : vous avez une huile de Tunisie en rayon ? Vous la revendez combien la bouteille ?',
+                    [['« Le prix a beaucoup augmenté »', 'C’est ton argument : « Justement, en direct sans intermédiaire, on vous la fait à… »'], ['« On a déjà notre huile »', '« Vous seriez prêt à goûter la nôtre sur une petite commande, pour comparer ? »']]],
+                ['L’offre', 'Un seul format : celui qui lui va. Reformule ses chiffres, puis le prix.',
+                    'Resto : le bidon de 5 litres est à 45 € HT, soit 9 € le litre, en direct de Tunisie. Épicerie : la bouteille de 75 cl est à 9 € HT, à partir de 12 bouteilles. Une huile tunisienne en direct, c’est une belle histoire à raconter à vos clients.',
+                    [['« C’est cher »', '« Par rapport à quoi ? Vous la payez combien aujourd’hui ? » Note le prix. Ne baisse rien toi-même.']]],
+                ['Conclure : tu proposes, il choisit', 'Petit premier pas, deux options.',
+                    'Pour tester, je vous mets 2 bidons ou 4 ? Sinon je vous envoie la fiche tout de suite, et je vous rappelle mardi à 15 h 30 pour votre réponse. Ça vous va ?', []]
+            ] },
+        v: { titre: 'Vanille', cible: 'Pâtissiers, chocolatiers, glaciers, restos étoilés', unite: 'gousses ou kilos', prod: 'vanille',
+            but: 'Savoir combien de vanille il utilise et sous quelle forme. Le tarif n’est pas fixé : on récupère l’email, le besoin, et un rappel en janvier.',
+            etapes: [
+                ['L’accroche', 'En décembre, c’est le rush de Noël : sois très court.',
+                    'Bonjour, [prénom] du Comptoir d’Or. On importe de la vanille en direct. Je sais que c’est la folie avant Noël, je vous prends 20 secondes : je peux parler au chef pâtissier ?',
+                    [['« C’est la folie »', '« Je vous rappelle le mardi 6 janvier à 10 h, ça vous va ? » Résultat « À rappeler ».']]],
+                ['Les questions', 'Les artisans parlent qualité avant prix.',
+                    'Vous utilisez plutôt des gousses, de la poudre ou de l’extrait ? Combien par mois, à peu près ? Vous êtes content de votre vanille actuelle, en goût et en prix ?', []],
+                ['L’offre', 'Aucun prix : il n’est pas encore fixé.',
+                    'Je vous envoie notre tarif et les qualités disponibles par email, comme ça vous comparez avec la vôtre.', []],
+                ['Conclure', 'Tu proposes la date.',
+                    'C’est quelle adresse ? Je vous rappelle le mardi 6 janvier à 10 h pour avoir votre avis, ça vous va ?', []]
+            ] },
+        f: { titre: 'Huile de figue de Barbarie', cible: 'Marques de cosmétiques, boutiques bio', unite: 'flacons', prod: 'huile de figue de Barbarie',
+            but: 'Trouver la personne qui achète les matières premières, savoir combien elle en utilise, avoir son email et un rappel.',
+            etapes: [
+                ['L’accroche', 'Ce sont des entreprises : demande « les achats » ou « la R&D ».',
+                    'Bonjour, [prénom] du Comptoir d’Or. On importe de l’huile de pépins de figue de Barbarie en direct de Tunisie. Je peux parler à la personne qui achète vos matières premières ?', []],
+                ['Les questions', '',
+                    'Vous utilisez de l’huile de figue de Barbarie dans vos produits, ou vous la vendez pure ? Combien par an, à peu près ? Vous la prenez chez qui ? Qu’est-ce qui compte le plus pour vous : le prix, la traçabilité, les certificats ?', []],
+                ['L’offre', '',
+                    'On propose le flacon de 15 ml à 9 € HT, à partir de 50 flacons. Pour du vrac en plus grosse quantité, je note votre besoin et l’équipe vous fait une offre.',
+                    [['« Vous avez les certificats, les analyses ? »', '« Je vous envoie ce qu’on a par email. » Note la question : Tsuna s’en occupe. N’invente aucun certificat.']]],
+                ['Conclure', 'Tu proposes la date.',
+                    'Je vous envoie la fiche tout de suite. C’est quelle adresse ? Je vous rappelle jeudi à 14 h pour votre retour, ça vous va ?', []]
+            ] }
+    };
+    const OBJ = [
+        ['La méthode pour toute objection', '1. Accueille : « Je comprends. » 2. Questionne : « C’est-à-dire ? » 3. Réponds court. 4. Relance avec une question. Ne contredis jamais le client.'],
+        ['« Envoyez-moi un mail »', '« Je vous l’envoie tout de suite. Pour vous envoyer la bonne offre, vous en prenez combien à peu près ? » Puis : « Je vous rappelle jeudi à 10 h pour fixer ça, ça vous va ? »'],
+        ['« C’est trop cher »', '« Je comprends. Par rapport à quoi ? Vous payez combien aujourd’hui ? » Note le prix. Puis parle de sa marge. Ne baisse jamais le prix : « Je vois avec l’équipe. »'],
+        ['« J’ai déjà un fournisseur »', '« Tant mieux, ça veut dire que ça se vend ! Si un jour il est en rupture pendant le Ramadan, vous faites comment ? Avoir un 2e fournisseur, c’est une sécurité. On commence petit ? »'],
+        ['« Vous avez des échantillons ? »', '« On ne fait pas d’échantillons gratuits, mais le minimum est petit (5 kg de dattes) justement pour tester sans risque. »'],
+        ['« Vous êtes qui ? Je ne vous connais pas »', '« Une petite maison qui importe en direct de Tunisie, avec quelqu’un sur place qui contrôle la qualité. C’est pour ça qu’on démarre par une petite commande : vous jugez sur pièce. »'],
+        ['« Je n’ai pas le temps »', '« Je vous rappelle demain à 10 h ou plutôt à 15 h ? » Deux choix, il en prend un.'],
+        ['« Rappelez-moi plus tard »', '« Avec plaisir. Jeudi 10 h ou vendredi 10 h ? » Jamais « quand vous voulez ».'],
+        ['Une question dont tu ne connais pas la réponse', 'N’invente jamais. « Bonne question, je vérifie et je vous redis jeudi. » Écris la question dans la note.'],
+        ['« Non merci » (sec)', '« Pas de souci. Juste pour savoir, c’est parce que vous n’en vendez pas, ou parce que vous êtes déjà bien servi ? » Si c’est encore non : merci, bonne journée. 10 XP quand même.']
+    ];
+    const MODS = [
+        { id: 'm1', i: '🧠', t: 'Les bases du téléphone', d: 'L’état d’esprit, la voix, la préparation.', lec: [
+                { id: 'sourire', t: 'Ta voix, c’est ton visage', intro: 'Au téléphone, le client ne te voit pas. Il se fait une idée de toi en 3 secondes, uniquement avec ta voix.',
+                    pts: ['Souris vraiment avant de composer : un sourire s’entend, la voix devient plus chaude.', 'Parle un peu plus lentement que d’habitude, surtout quand tu dis ton nom et le Comptoir d’Or.', 'Termine tes phrases vers le bas, sur un ton sûr. Une phrase qui monte à la fin sonne comme une question et fait hésitant.', 'Tiens-toi droit, ou debout : la voix porte mieux.'],
+                    bon: '(souriant, posé) « Bonjour, Karim du Comptoir d’Or. »', mauvais: '(vite, voix basse) « Euh bonjour, c’est… je vous appelle pour… »',
+                    ret: 'Sourire, lenteur, ton sûr.', mission: 'Sur tes 5 prochains appels, souris avant de composer et dis ton prénom lentement.',
+                    quiz: [{ q: 'Avant de composer le numéro, tu…', o: ['Souris et respires un coup', 'Lis vite tout le script', 'Attends d’être stressé'], a: 0 }, { q: 'Une phrase qui monte à la fin donne l’impression…', o: ['D’être sûr de toi', 'D’hésiter, de poser une question'], a: 1 }, { q: 'Pour que ta voix porte mieux…', o: ['Tu t’affales dans le canapé', 'Tu te tiens droit ou debout'], a: 1 }] },
+                { id: 'prep', t: 'Préparer chaque appel en 20 secondes', intro: 'Les meilleurs vendeurs n’improvisent pas. Ils prennent 20 secondes pour savoir à qui ils parlent.',
+                    pts: ['Lis la fiche : type de commerce, ville, produit, et s’il a déjà reçu notre email.', 'S’il y a un historique : relis le prénom du décideur et ce qu’il a dit.', 'Fixe-toi UN objectif clair : une quantité, un email, ou un rendez-vous de rappel.', 'Ouvre le script du bon produit avant de composer.'],
+                    bon: '« Boucherie halal à Nantes, dattes, déjà reçu notre email. Objectif : savoir combien de kilos il vend au Ramadan. »', mauvais: 'Composer le numéro sans savoir si c’est un resto ou un grossiste.',
+                    ret: 'Une fiche lue, un objectif, un script ouvert.', mission: 'Avant chacun de tes 5 prochains appels, dis à voix haute ton objectif.',
+                    quiz: [{ q: 'Combien de temps pour préparer un appel ?', o: ['Une heure', 'Environ 20 secondes', 'Aucun, on improvise'], a: 1 }, { q: 'L’objectif d’un appel, c’est…', o: ['Parler le plus longtemps possible', 'Une chose précise : quantité, email ou rappel'], a: 1 }, { q: 'Le client a déjà reçu notre email. Tu…', o: ['Le dis dès le début : « suite à notre email »', 'N’en parles pas'], a: 0 }] },
+                { id: 'moment', t: 'Le bon moment pour appeler', intro: 'Le même client peut être aimable à 10 h et te raccrocher au nez à 12 h 30. Choisis le moment.',
+                    pts: ['Boucheries et épiceries : le matin, entre 9 h et 11 h 30, avant le rush de midi.', 'Évite le vendredi en début d’après-midi pour les boucheries halal (prière, forte affluence).', 'Restaurants : entre 15 h et 17 h, jamais pendant le service.', 'Grossistes et entreprises : en semaine, 9 h-12 h ou 14 h-17 h.', 'Pâtissiers et chocolatiers : décembre, c’est le rush de Noël. Rappelle début janvier.'],
+                    bon: 'Appeler un restaurant libanais à 15 h 30.', mauvais: 'Appeler une boucherie le samedi à 11 h, quand la queue va jusqu’à la porte.',
+                    ret: 'Appelle quand le client a la tête libre.', mission: 'Organise ta prochaine session : boucheries le matin, restos l’après-midi.',
+                    quiz: [{ q: 'Quand appeler un restaurant ?', o: ['À 12 h 30', 'Entre 15 h et 17 h', 'À 20 h'], a: 1 }, { q: 'Une boucherie, plutôt…', o: ['Le matin, entre 9 h et 11 h 30', 'Le samedi midi'], a: 0 }, { q: 'Un chocolatier en décembre…', o: ['C’est le meilleur moment', 'Il est en rush : propose de rappeler en janvier'], a: 1 }] },
+                { id: 'non', t: 'Encaisser les non', intro: 'En prospection au téléphone, la majorité des appels finissent par « non » ou « pas de réponse ». C’est normal pour tout le monde, même pour les meilleurs.',
+                    pts: ['Un non vise l’offre, pas toi.', 'Chaque appel te rapporte des XP, même un non : tu progresses à chaque fois.', 'Avant de raccrocher, demande : « C’est parce que vous n’en vendez pas, ou parce que vous êtes déjà bien servi ? » Tu apprends quelque chose.', 'Après 3 non d’affilée : pause de 2 minutes, un verre d’eau, et tu repars.'],
+                    bon: '« Pas de souci, merci de m’avoir répondu, bonne journée ! » puis appel suivant.', mauvais: 'Raccrocher énervé et arrêter pour la journée.',
+                    ret: 'Un non = des XP, une info et l’appel suivant.', mission: 'Sur ton prochain non, pose la question « c’est parce que… ? » et note la réponse.',
+                    quiz: [{ q: 'Tu prends 5 non d’affilée. Tu…', o: ['Arrêtes pour la journée', 'Prends une pause de 2 minutes et continues'], a: 1 }, { q: 'Un non, c’est contre…', o: ['Toi', 'L’offre, à ce moment-là'], a: 1 }, { q: 'Avant de raccrocher sur un non, tu…', o: ['Demandes pourquoi, gentiment', 'Insistes 5 minutes'], a: 0 }] }
+            ] },
+        { id: 'm2', i: '🚪', t: 'Ouvrir l’appel', d: 'Les 10 premières secondes, le standard, le répondeur.', lec: [
+                { id: 'dix', t: 'L’accroche en 10 secondes', intro: 'Les 10 premières secondes décident si on t’écoute ou si on raccroche.',
+                    pts: ['Dis qui tu es : ton prénom et le Comptoir d’Or.', 'Donne LA raison de ton appel, liée à lui : « vos dattes pour le Ramadan ».', 'Annonce une durée courte : « je vous prends 30 secondes ».', 'Laisse-le dire oui : « et vous me dites si ça vaut le coup. Ça marche ? »', 'Jamais « vous avez deux minutes ? » ni « je vous dérange ? » : la réponse facile est « non ».'],
+                    bon: '« Bonjour, Karim du Comptoir d’Or. Je vous appelle pour une raison précise : vos dattes pour le Ramadan. Je vous prends 30 secondes, et vous me dites si ça vaut le coup. Ça marche ? »', mauvais: '« Bonjour, je vous dérange ? Je voulais vous présenter notre société… »',
+                    ret: 'Qui, pourquoi, 30 secondes, ça marche ?', mission: 'Récite l’accroche 3 fois à voix haute avant ta session, sans lire.',
+                    quiz: [{ q: 'Quelle accroche est la meilleure ?', o: ['« Vous avez deux minutes ? »', '« Je vous appelle pour vos dattes du Ramadan, je vous prends 30 secondes. »', '« Je vous dérange ? »'], a: 1 }, { q: 'Pourquoi annoncer « 30 secondes » ?', o: ['Pour rassurer : ce sera court', 'Pour aller vite et raccrocher'], a: 0 }, { q: 'La raison de l’appel doit parler…', o: ['De notre société', 'De son commerce à lui'], a: 1 }] },
+                { id: 'boss', t: 'Trouver le décideur', intro: 'La personne qui décroche n’est souvent pas celle qui achète : vendeur, serveur, secrétaire.',
+                    pts: ['Demande « le responsable des achats » ou « le gérant », comme si c’était normal.', 'S’il n’est pas là, propose toi-même une heure : « Il est là demain à 10 h ? »', 'Demande toujours son prénom et note-le dans la fiche.', 'Sois sympa avec la personne qui décroche : c’est elle qui te passe le patron.'],
+                    bon: '« Vous pouvez me passer le responsable des achats ? C’est monsieur comment, déjà ? »', mauvais: 'Faire tout le pitch au serveur, qui dira « je transmettrai ».',
+                    ret: 'Le bon interlocuteur, son prénom, une heure de rappel.', mission: 'Note le prénom du décideur sur 3 appels (+5 XP à chaque fois).',
+                    quiz: [{ q: 'Le gérant n’est pas là. Tu…', o: ['Raccroches', 'Proposes une heure pour rappeler et demandes son prénom', 'Fais tout le script au vendeur'], a: 1 }, { q: '« C’est à quel sujet ? » Tu réponds…', o: ['Avec un long discours', 'Court : « au sujet de vos dattes de Tunisie »'], a: 1 }, { q: 'Le prénom du décideur, tu le…', o: ['Notes dans la fiche', 'Oublies'], a: 0 }] },
+                { id: 'repondeur', t: 'Le répondeur et les rappels', intro: 'Beaucoup d’appels tombent sur un répondeur. Bien géré, il te prépare le terrain.',
+                    pts: ['1er essai sans réponse : pas de message, tu réessaies un autre jour (l’app le fait pour toi).', '2e essai : un message de 15 secondes maximum.', 'Donne une raison de te rappeler et dis quand TU rappelles.', 'Au rappel, commence par « comme prévu… » : ça montre que tu es sérieux.'],
+                    bon: '« Bonjour, Karim du Comptoir d’Or, au sujet de vos dattes pour le Ramadan. Je vous rappelle demain à 10 h. Bonne journée ! »', mauvais: 'Un message de 2 minutes qui raconte toute l’offre.',
+                    ret: '15 secondes, une raison, une heure.', mission: 'Laisse ton premier message répondeur en moins de 15 secondes.',
+                    quiz: [{ q: 'Un message répondeur dure…', o: ['15 secondes maximum', '2 minutes'], a: 0 }, { q: 'Dans le message, tu dis…', o: ['Toute l’offre et les prix', 'Qui tu es, pourquoi, et quand tu rappelles'], a: 1 }, { q: 'Au rappel, tu commences par…', o: ['« Comme prévu, je vous rappelle… »', '« Vous vous souvenez de moi ? »'], a: 0 }] }
+            ] },
+        { id: 'm3', i: '🔍', t: 'Découvrir le besoin', d: 'Questions, écoute, reformulation.', lec: [
+                { id: 'questions', t: 'Questionner pour mener l’appel', intro: 'Celui qui pose les questions mène l’appel. Le client doit parler plus que toi.',
+                    pts: ['Questions ouvertes pour le faire parler : « Comment vous faites pour vos dattes pendant le Ramadan ? »', 'Questions fermées pour obtenir un chiffre : « Vous en prenez environ combien de kilos ? »', 'Une question à la fois, puis tu te tais et tu écoutes.', 'Les 4 infos à obtenir : combien il vend, chez qui il achète, à quel prix il revend, et ce qui ne va pas chez son fournisseur.'],
+                    bon: '« Vous les prenez chez qui en ce moment ? Et vous en êtes content ? » (puis silence)', mauvais: 'Parler 3 minutes de la Tunisie sans poser une seule question.',
+                    ret: 'Il parle, tu notes.', mission: 'Sur 3 appels, obtiens au moins un chiffre (kilos ou prix) et note-le.',
+                    quiz: [{ q: 'Qui doit parler le plus ?', o: ['Toi', 'Le client'], a: 1 }, { q: '« Vous en prenez combien de kilos ? » est une question…', o: ['Fermée, pour obtenir un chiffre', 'Ouverte'], a: 0 }, { q: 'Après une question, tu…', o: ['Enchaînes avec une autre', 'Te tais et écoutes'], a: 1 }] },
+                { id: 'reformuler', t: 'Écouter et reformuler', intro: 'Reformuler, c’est répéter avec tes mots ce que le client a dit. Il se sent compris, et ça te permet de vérifier.',
+                    pts: ['Commence par « Si je comprends bien… » ou « Si je résume… ».', 'Reprends ses chiffres exacts : « vous faites environ 80 kilos ».', 'Attends qu’il confirme : « c’est ça ». Un client qui dit « oui » plusieurs fois est plus ouvert.', 'Montre que tu écoutes : « d’accord », « je vois », « je note ».'],
+                    bon: '« Si je résume : environ 80 kilos au Ramadan, et l’an dernier votre fournisseur a été en rupture. C’est ça ? »', mauvais: 'Ne pas écouter et réciter l’offre comme si tu n’avais rien entendu.',
+                    ret: '« Si je résume… c’est ça ? »', mission: 'Fais une reformulation complète sur ton prochain appel avec un décideur.',
+                    quiz: [{ q: 'Reformuler, c’est…', o: ['Répéter ce qu’il a dit avec tes mots', 'Le contredire'], a: 0 }, { q: 'Une bonne reformulation commence par…', o: ['« Non mais… »', '« Si je résume… »'], a: 1 }, { q: 'Après la reformulation, tu attends…', o: ['Qu’il confirme', 'Rien, tu enchaînes'], a: 0 }] },
+                { id: 'douleur', t: 'Trouver son problème', intro: 'Un client achète quand on règle un problème qu’il a. Ton job : le trouver.',
+                    pts: ['Problèmes classiques : rupture de stock au Ramadan, prix qui augmentent, qualité inégale, fournisseur qui ne répond pas.', 'Question clé : « Qu’est-ce qui pourrait être mieux avec votre fournisseur actuel ? »', 'Quand il te donne un problème, ne passe pas vite : « Ah oui ? Ça s’est passé comment ? »', 'Son problème devient ton argument : « Justement, c’est pour ça qu’on vous appelle. »'],
+                    bon: 'Client : « L’an dernier, j’ai manqué de dattes la 2e semaine. » Toi : « Ah oui ? Vous avez perdu combien de ventes à peu près ? »', mauvais: '« Ok » et passer directement aux prix.',
+                    ret: 'Son problème = ton meilleur argument.', mission: 'Pose la question « qu’est-ce qui pourrait être mieux ? » sur 3 appels et note les réponses.',
+                    quiz: [{ q: 'Un client achète surtout quand…', o: ['On lui règle un problème', 'On parle longtemps'], a: 0 }, { q: 'Il dit qu’il a eu une rupture. Tu…', o: ['Passes vite aux prix', 'Creuses : « ça s’est passé comment ? »'], a: 1 }, { q: 'Son problème, tu en fais…', o: ['Ton argument', 'Rien'], a: 0 }] }
+            ] },
+        { id: 'm4', i: '🌴', t: 'Présenter l’offre', d: 'Nos produits, nos prix, la marge du client.', lec: [
+                { id: 'produits', t: 'Connaître nos produits', intro: 'Un vendeur qui connaît son produit inspire confiance. Voici l’essentiel, à dire simplement.',
+                    pts: ['Dattes : la Tunisie est l’un des plus grands exportateurs de dattes au monde. La variété star est la Deglet Nour, cultivée dans le sud (régions de Tozeur et Kébili).', 'Huile d’olive : la Tunisie est l’un des plus grands producteurs d’huile d’olive au monde.', 'Figue de Barbarie : on vend l’huile des pépins, très recherchée en cosmétique. Elle est rare et chère, car il faut énormément de fruits pour un litre.', 'Vanille : vendue aux pâtissiers et chocolatiers, en gousses.', 'Notre force : en direct, sans intermédiaire, avec quelqu’un sur place en Tunisie qui contrôle la qualité.', 'Si on te pose une question technique (variété exacte, calibre, certificat) : « je vérifie et je vous redis ».'],
+                    bon: '« Ce sont des dattes de Tunisie, en direct, sans intermédiaire, et on a quelqu’un sur place qui contrôle la qualité. »', mauvais: 'Inventer « c’est bio et certifié » sans le savoir.',
+                    ret: 'En direct de Tunisie, qualité contrôlée sur place. Le reste : « je vérifie ».', mission: 'Explique nos 4 produits à un ami en 1 minute, sans regarder.',
+                    quiz: [{ q: 'La variété de dattes star de Tunisie ?', o: ['Medjool', 'Deglet Nour', 'Ajwa'], a: 1 }, { q: 'On te demande si c’est certifié bio. Tu ne sais pas. Tu…', o: ['Dis oui pour vendre', 'Dis « je vérifie et je vous redis »'], a: 1 }, { q: 'Notre force principale ?', o: ['En direct, sans intermédiaire, qualité contrôlée sur place', 'On est les moins chers du monde'], a: 0 }] },
+                { id: 'chiffres', t: 'Les prix à connaître par cœur', intro: 'Un vendeur qui cherche ses prix perd la confiance du client. Apprends-les.',
+                    pts: ['Dattes : 6 € HT le kilo, à partir de 5 kg. Précommandes jusqu’au 15 janvier, acompte de 30 %.', 'Huile d’olive : 9 € HT la bouteille de 75 cl (à partir de 12), ou 45 € HT le bidon de 5 litres (soit 9 € le litre).', 'Figue de Barbarie : 9 € HT le flacon de 15 ml, à partir de 50 flacons.', 'Vanille : pas encore de prix, « je vous envoie le tarif par email ».', 'HT = hors taxes : les pros raisonnent toujours en HT.', 'Gros volume (palette) : tu notes la quantité, l’équipe fait le prix.'],
+                    bon: '« 6 € HT le kilo, minimum 5 kilos. »', mauvais: '« Euh… je crois que c’est autour de 5 ou 7 euros ? »',
+                    ret: '6 € le kilo, 9 € la bouteille, 45 € le bidon, 9 € le flacon.', mission: 'Récite tous les prix sans regarder, puis vérifie ici.',
+                    quiz: [{ q: 'Le prix des dattes ?', o: ['6 € HT le kilo, minimum 5 kg', '3 € le kilo', '10 € la boîte'], a: 0 }, { q: 'Le bidon d’huile de 5 litres ?', o: ['45 € HT', '25 € HT', '90 € HT'], a: 0 }, { q: 'Un client veut 2 tonnes de dattes. Tu…', o: ['Fais un prix toi-même', 'Notes la quantité, l’équipe fait le prix'], a: 1 }] },
+                { id: 'marge', t: 'Parler de SA marge', intro: 'Un commerçant n’achète pas des dattes. Il achète de quoi gagner de l’argent.',
+                    pts: ['Demande toujours : « Vous les revendez combien le kilo ? »', 'Fais le calcul avec lui : prix de revente moins 6 €, fois le nombre de kilos.', 'Exemple : il revend à 10 € le kilo, il en vend 100 kg : (10 − 6) × 100 = 400 € de marge.', 'Parle en euros gagnés, pas en caractéristiques du produit.'],
+                    bon: '« Vous les revendez 10 € : avec nous, ça vous laisse 4 € par kilo. Sur vos 100 kilos, ça fait 400 €. »', mauvais: '« Nos dattes sont très bonnes, très belles, très sucrées… »',
+                    ret: '(Son prix − notre prix) × ses kilos = son gain.', mission: 'Fais le calcul de marge avec un vrai client cette semaine.',
+                    quiz: [{ q: 'Il revend 9 € le kilo et vend 100 kg. Avec nous à 6 €, il gagne…', o: ['300 €', '900 €', '600 €'], a: 0 }, { q: 'Il revend 12 € le kilo et vend 50 kg. Son gain ?', o: ['300 €', '600 €', '150 €'], a: 0 }, { q: 'Un commerçant achète surtout…', o: ['De quoi gagner de l’argent', 'Un joli emballage'], a: 0 }] },
+                { id: 'cap', t: 'Un argument qui marche : Caractéristique, Avantage, Preuve', intro: 'Un bon argument a 3 morceaux. Sans eux, c’est juste du blabla.',
+                    pts: ['Caractéristique : ce que c’est. « En direct de Tunisie, sans intermédiaire. »', 'Avantage pour LUI : « Donc un meilleur prix et plus de marge pour vous. »', 'Preuve : quelque chose de vrai et vérifiable. « Le minimum est de 5 kilos : vous testez sans risque. »', 'Lie toujours l’argument à ce qu’il t’a dit pendant les questions.'],
+                    bon: '« On a quelqu’un sur place qui contrôle chaque lot (caractéristique). Donc pas de mauvaise surprise au Ramadan (avantage). Et vous pouvez commencer par 5 kilos pour juger (preuve). »', mauvais: '« On est les meilleurs, faites-nous confiance. »',
+                    ret: 'Ce que c’est, ce qu’il y gagne, la preuve.', mission: 'Écris ton propre argument CAP pour l’huile d’olive dans la note d’un appel.',
+                    quiz: [{ q: 'Dans CAP, le A veut dire…', o: ['Avantage pour le client', 'Arnaque', 'Accueil'], a: 0 }, { q: 'Une bonne preuve est…', o: ['Vraie et vérifiable', '« Faites-moi confiance »'], a: 0 }, { q: 'L’argument doit être lié à…', o: ['Ce que le client t’a dit', 'Ce que tu préfères'], a: 0 }] }
+            ] },
+        { id: 'm5', i: '🛡️', t: 'Les objections', d: 'Transformer un « mais » en « pourquoi pas ».', lec: [
+                { id: 'objections', t: 'La méthode en 4 temps', intro: 'Une objection n’est pas un non. C’est souvent une question déguisée.',
+                    pts: ['1. Accueillir : « Je comprends. » (jamais « non mais »)', '2. Questionner : « C’est-à-dire ? Par rapport à quoi ? »', '3. Répondre : court, avec un argument lié à sa réponse.', '4. Relancer : finis toujours par une question.'],
+                    bon: '« C’est cher. » « Je comprends. Vous payez combien aujourd’hui ? » « 7 €. » « Donc avec nous à 6 €, vous gagnez 1 € de plus par kilo. On teste avec 20 kilos ? »', mauvais: '« Non, c’est pas cher du tout ! »',
+                    ret: 'Accueillir, questionner, répondre, relancer.', mission: 'Applique les 4 temps sur ta prochaine objection et note-la.',
+                    quiz: [{ q: 'Le client dit « c’est cher ». Tu réponds d’abord…', o: ['« Non, c’est pas cher ! »', '« Je comprends. Vous payez combien aujourd’hui ? »', 'Tu baisses le prix'], a: 1 }, { q: 'Une réponse à une objection finit par…', o: ['Une question', 'Un silence gêné'], a: 0 }, { q: 'Le 1er temps, c’est…', o: ['Contredire', 'Accueillir'], a: 1 }] },
+                { id: 'prix', t: '« C’est trop cher »', intro: 'C’est l’objection la plus fréquente. Souvent, ça veut dire « je ne vois pas encore ce que j’y gagne ».',
+                    pts: ['Demande toujours son prix actuel : c’est une info en or pour Tsuna, note-la.', 'Compare à ce qu’il gagne, pas à ce qu’il paie : parle de sa marge.', 'Rappelle les petits minimums : il peut tester sans gros risque.', 'Tu ne baisses JAMAIS le prix toi-même : « Je vois avec l’équipe et je vous redis. »'],
+                    bon: '« Je comprends. Vous les payez combien en ce moment ? Je le note, et je vois avec l’équipe ce qu’on peut faire pour un volume comme le vôtre. »', mauvais: '« Ok, je vous les fais à 5 € alors. »',
+                    ret: 'Son prix, sa marge, jamais de remise de ta part.', mission: 'Note le prix actuel d’au moins 2 clients cette semaine.',
+                    quiz: [{ q: 'Tu peux faire une remise toi-même ?', o: ['Oui, pour conclure', 'Non, jamais : tu vois avec l’équipe'], a: 1 }, { q: '« C’est cher » veut souvent dire…', o: ['Je ne vois pas encore ce que j’y gagne', 'Je vous déteste'], a: 0 }, { q: 'Son prix actuel, tu…', o: ['Le notes dans la fiche', 'Ne le demandes pas'], a: 0 }] },
+                { id: 'fournisseur', t: '« J’ai déjà un fournisseur »', intro: 'Tant mieux : ça veut dire qu’il vend ce produit. Il est dans la cible.',
+                    pts: ['Ne critique jamais son fournisseur.', 'Parle de sécurité : « Et s’il est en rupture pendant le Ramadan ? »', 'Un 2e fournisseur, c’est normal chez les pros : ils comparent.', 'Propose un petit test, sans remplacer l’autre.'],
+                    bon: '« Tant mieux, ça veut dire que ça se vend bien ! Beaucoup de pros gardent un 2e fournisseur pour ne pas tomber en rupture. On commence par 20 kilos pour comparer ? »', mauvais: '« Votre fournisseur est nul, prenez chez nous. »',
+                    ret: 'Pas remplacer : compléter et sécuriser.', mission: 'Utilise la phrase « un 2e fournisseur, c’est une sécurité » sur un vrai appel.',
+                    quiz: [{ q: '« J’ai déjà un fournisseur » veut dire que…', o: ['Il est dans la cible : il vend ce produit', 'C’est perdu'], a: 0 }, { q: 'Tu critiques son fournisseur ?', o: ['Oui', 'Jamais'], a: 1 }, { q: 'Tu proposes…', o: ['De tout remplacer', 'Un petit test, en complément'], a: 1 }] },
+                { id: 'plustard', t: '« Envoyez un mail » et « rappelez plus tard »', intro: 'Ce sont des façons polies de finir l’appel. Ton but : les transformer en rendez-vous précis.',
+                    pts: ['« Envoyez un mail » : prends l’email, puis pose une question de quantité pour lui envoyer la bonne offre.', 'Fixe tout de suite le rappel : « Je vous rappelle jeudi à 10 h pour fixer ça, ça vous va ? »', '« Rappelez plus tard » : « Jeudi 10 h ou vendredi 10 h ? ». Jamais « quand vous voulez ».', '« Pas le temps » : « Je vous rappelle demain à 10 h ou plutôt à 15 h ? »'],
+                    bon: '« Je vous l’envoie tout de suite. Pour la bonne offre, vous en prenez combien à peu près ? … Parfait, je vous rappelle jeudi 10 h pour fixer votre quantité. »', mauvais: '« D’accord, je vous envoie un mail, bonne journée. » (et il ne se passe plus rien)',
+                    ret: 'Email + quantité + rappel précis.', mission: 'Transforme ton prochain « envoyez un mail » en rappel avec une date et une heure.',
+                    quiz: [{ q: '« Rappelez-moi plus tard ». Tu dis…', o: ['« Quand vous voulez »', '« Jeudi 10 h ou vendredi 10 h ? »'], a: 1 }, { q: '« Envoyez un mail ». Tu prends l’email, et…', o: ['Tu raccroches', 'Tu demandes la quantité et tu fixes un rappel'], a: 1 }, { q: 'Un rappel bien fixé a…', o: ['Un jour et une heure', '« La semaine prochaine, peut-être »'], a: 0 }] }
+            ] },
+        { id: 'm6', i: '🎯', t: 'Conclure', d: 'Passer de « intéressant » à « je commande ».', lec: [
+                { id: 'test', t: 'La question test', intro: 'Avant de conclure, vérifie s’il est chaud, sans pression.',
+                    pts: ['« Si la qualité vous plaît, vous partiriez sur combien ? »', 'S’il donne un chiffre : il est chaud, conclus avec ce chiffre.', 'S’il dit « je dois voir » : « Qu’est-ce que vous avez besoin de voir ? »', 'Note sa réponse dans « Kilos » : c’est la donnée la plus précieuse.'],
+                    bon: '« Si la qualité vous plaît, vous partiriez sur combien de kilos pour le Ramadan ? » « Une cinquantaine. » « Je vous réserve 50 kilos ? »', mauvais: 'Il dit « une cinquantaine » et tu réponds « ok, je vous envoie un mail ».',
+                    ret: 'Il donne un chiffre ? Tu conclus.', mission: 'Pose la question test sur chaque client intéressé aujourd’hui.',
+                    quiz: [{ q: 'Il répond « une cinquantaine de kilos ». Tu…', o: ['Lui envoies un mail et tu verras', 'Proposes : « Je vous réserve 50 kilos ? »'], a: 1 }, { q: '« Je dois voir ». Tu demandes…', o: ['« Qu’est-ce que vous avez besoin de voir ? »', '« Pourquoi vous ne voulez pas ? »'], a: 0 }, { q: 'Sa réponse, tu la notes dans…', o: ['Kilos', 'Nulle part'], a: 0 }] },
+                { id: 'etape', t: 'Tu proposes, il choisit', intro: 'La question « quand est-ce que je vous rappelle ? » est molle : il dira « un de ces jours ». Propose deux options précises.',
+                    pts: ['Pour la quantité : « Je vous réserve 20 kilos ou 50 kilos ? »', 'Pour le rappel : « Jeudi 10 h ou vendredi 10 h ? »', 'Pour un test : « Je vous mets 2 bidons ou 4 ? »', 'Les deux options doivent être bonnes pour nous : quelle que soit la réponse, ça avance.'],
+                    bon: '« Je vous rappelle jeudi 10 h ou vendredi 10 h pour fixer votre quantité ? »', mauvais: '« Je vous rappelle quand ? » « Euh… rappelez-moi un de ces jours. »',
+                    ret: 'Deux choix précis, jamais une question ouverte.', mission: 'Fixe 3 rappels cette semaine avec la technique des deux choix.',
+                    quiz: [{ q: 'Quelle phrase est la meilleure ?', o: ['« Je vous rappelle quand ? »', '« Jeudi 10 h ou vendredi 10 h ? »', '« Rappelez-moi si ça vous intéresse »'], a: 1 }, { q: 'Les deux options proposées doivent être…', o: ['Bonnes pour nous toutes les deux', 'Une bonne, une mauvaise'], a: 0 }, { q: 'Pour un test d’huile, tu dis…', o: ['« 2 bidons ou 4 ? »', '« Vous en voulez ? »'], a: 0 }] },
+                { id: 'urgence', t: 'Une vraie date limite', intro: 'Les gens décident quand il y a une date. Mais une fausse urgence détruit la confiance.',
+                    pts: ['Notre vraie date : les précommandes de dattes ferment le 15 janvier, pour être prêtes avant le Ramadan (vers le 8 février).', 'Utilise-la à la conclusion, pas au début.', 'Jamais de fausse urgence : « plus que 3 cartons », « offre valable aujourd’hui seulement ».', 'Un client trompé ne recommande jamais.'],
+                    bon: '« Les précommandes ferment le 15 janvier pour être prêtes avant le Ramadan. On part sur combien ? »', mauvais: '« Dépêchez-vous, il ne reste que 3 cartons ! » (faux)',
+                    ret: '15 janvier : vraie date, vraie raison.', mission: 'Utilise la date du 15 janvier dans ta prochaine conclusion.',
+                    quiz: [{ q: 'Quelle phrase est honnête et efficace ?', o: ['« Il ne reste que 3 cartons ! »', '« Les précommandes ferment le 15 janvier pour être prêtes au Ramadan. »'], a: 1 }, { q: 'La date limite, tu la dis…', o: ['À la conclusion', 'Dès le bonjour'], a: 0 }, { q: 'Une fausse urgence…', o: ['Casse la confiance', 'Est une bonne idée'], a: 0 }] },
+                { id: 'commande', t: 'Prendre la précommande', intro: 'Il dit oui : bravo ! Maintenant, sois précis et rassurant. Ne reparle plus de l’offre.',
+                    pts: ['Note : la quantité, le nom de la société, l’adresse de livraison, le prénom, l’email.', 'Explique la suite : « Je vous envoie le bon de précommande par email avec l’acompte de 30 %. »', 'Date de livraison exacte ? « L’équipe vous la confirme par écrit. »', 'Remercie : « Merci pour votre confiance. »', 'Mets le résultat « Précommande » : Tsuna est prévenu dans le Suivi.'],
+                    bon: '« Parfait, je note 50 kilos. Le nom de la société et l’adresse de livraison ? Je vous envoie le bon de précommande par email avec l’acompte de 30 %. Merci pour votre confiance ! »', mauvais: 'Continuer à vanter les dattes alors qu’il a déjà dit oui (il risque de changer d’avis).',
+                    ret: 'Il a dit oui ? Tu notes, tu expliques la suite, tu remercies.', mission: 'Ta première précommande : 100 XP et un badge !',
+                    quiz: [{ q: 'Il dit oui. Tu…', o: ['Continues à vanter le produit', 'Notes tout et expliques la suite'], a: 1 }, { q: 'L’acompte est de…', o: ['30 %', '100 %', '0 %'], a: 0 }, { q: 'Il demande la date exacte de livraison. Tu…', o: ['Inventes une date', 'Dis que l’équipe la confirme par écrit'], a: 1 }] }
+            ] },
+        { id: 'm7', i: '🏆', t: 'Devenir un pro', d: 'Organisation, règles d’or, progression.', lec: [
+                { id: 'noter', t: 'Noter tout de suite', intro: 'Une info pas notée est perdue. Et c’est ce que Tsuna regarde pour décider.',
+                    pts: ['Remplis la fiche juste après avoir raccroché, pas le soir.', 'Le plus important : les kilos, le prix actuel du client, le prénom du décideur, l’email, la date de rappel.', 'Dans la note : ses mots exacts, ses questions, ses objections.', 'Une question sans réponse ? Écris-la : Tsuna s’en occupe.'],
+                    bon: 'Note : « Karim, gérant. 80 kg au Ramadan, paie 7 € chez son grossiste. Veut savoir le calibre. Rappel jeudi 10 h. »', mauvais: 'Note : « intéressé ».',
+                    ret: 'Tout de suite, avec les chiffres.', mission: 'Écris une note complète (chiffre + prénom + prochaine étape) sur 5 appels.',
+                    quiz: [{ q: 'Quand remplir la fiche ?', o: ['Le soir', 'Juste après avoir raccroché'], a: 1 }, { q: 'La meilleure note ?', o: ['« intéressé »', '« Karim, 80 kg, paie 7 €, rappel jeudi 10 h »'], a: 1 }, { q: 'Une question à laquelle tu n’as pas su répondre…', o: ['Tu l’écris dans la note', 'Tu l’oublies'], a: 0 }] },
+                { id: 'orga', t: 'Organiser sa session d’appels', intro: 'On appelle mieux en série qu’un appel de temps en temps.',
+                    pts: ['Bloque 1 h : téléphone chargé, eau, app ouverte, pas de distraction.', 'Commence par les rappels prévus : ce sont les plus chauds.', 'Puis la liste du jour, dans l’ordre (dattes d’abord).', 'Objectif : la quête de 15 appels. Le combo, c’est enchaîner sans pause.', 'Fin de session : regarde ton onglet Progrès.'],
+                    bon: 'Mardi 9 h 30 - 10 h 30 : 5 rappels, puis 12 boucheries. 17 appels, quête réussie.', mauvais: 'Un appel par-ci par-là dans la journée, sans liste.',
+                    ret: 'Un créneau, les rappels d’abord, 15 appels.', mission: 'Fais une session d’1 h et réussis la quête du jour.',
+                    quiz: [{ q: 'Tu commences ta session par…', o: ['Les rappels prévus', 'Les nouveaux au hasard'], a: 0 }, { q: 'La quête du jour, c’est…', o: ['15 appels', '3 appels'], a: 0 }, { q: 'On appelle mieux…', o: ['En série, sur un créneau bloqué', 'Un appel de temps en temps'], a: 0 }] },
+                { id: 'regles', t: 'Les 6 règles d’or (à ne jamais casser)', intro: 'Ces règles protègent le Comptoir d’Or et ta réputation.',
+                    pts: ['1. Jamais de prix inventé ni de remise de ta part.', '2. Jamais de date de livraison promise : l’équipe confirme par écrit.', '3. Jamais de certificat ou de label inventé (bio, etc.).', '4. Pas d’échantillon gratuit : on propose une petite première commande.', '5. Toujours poli, même si le client est désagréable.', '6. Tu ne sais pas ? « Je vérifie et je vous redis. »'],
+                    bon: '« Bonne question. Je vérifie avec l’équipe et je vous redis jeudi. »', mauvais: '« Oui oui, c’est bio, livré lundi, et je vous fais -20 %. »',
+                    ret: 'Ne jamais promettre ce qu’on ne contrôle pas.', mission: 'Relis ces 6 règles avant chaque session cette semaine.',
+                    quiz: [{ q: 'Un client demande un échantillon gratuit. Tu…', o: ['Dis oui', 'Proposes une petite première commande'], a: 1 }, { q: 'Tu promets une date de livraison ?', o: ['Oui, pour conclure', 'Non, l’équipe confirme par écrit'], a: 1 }, { q: 'Tu ne connais pas la réponse. Tu…', o: ['Inventes', 'Dis « je vérifie et je vous redis »'], a: 1 }] },
+                { id: 'progresser', t: 'Progresser chaque semaine', intro: 'Les bons vendeurs mesurent leurs chiffres pour s’améliorer.',
+                    pts: ['Taux de joints : sur 10 appels, combien de vraies personnes au bout du fil ? Si c’est bas, change d’horaire.', 'Taux d’intérêt : sur 10 personnes jointes, combien d’intéressés ? Si c’est bas, travaille l’accroche et les questions.', 'Chaque semaine, choisis UNE chose à améliorer (une leçon à relire).', 'Demande à Tsuna son avis sur tes notes : il voit tout dans le Suivi.'],
+                    bon: '« Cette semaine : 40 appels, 15 joints, 4 intéressés. La semaine prochaine, je travaille la question test. »', mauvais: 'Appeler sans jamais regarder ses chiffres.',
+                    ret: 'Mesure, choisis un point, améliore.', mission: 'Regarde ton onglet Progrès à la fin de la semaine et choisis ton point à améliorer.',
+                    quiz: [{ q: 'Peu de gens décrochent. Tu…', o: ['Changes d’horaire', 'Arrêtes'], a: 0 }, { q: 'Peu d’intéressés parmi les joints. Tu travailles…', o: ['L’accroche et les questions', 'Rien'], a: 0 }, { q: 'Chaque semaine, tu choisis…', o: ['UNE chose à améliorer', 'Tout changer'], a: 0 }] }
+            ] }
+    ];
+    const LESSONS = MODS.flatMap(m => m.lec.map(l => (Object.assign(Object.assign({}, l), { mod: m.id }))));
+    /* ---------- état ---------- */
+    let calls = [], lessons = {}, prof = { pseudo: 'Champion' }, filt = 'all', q = '', shown = 12, scriptP = 'd', cur = null, form = null, writeOk = true;
+    const $ = s => document.querySelector(s);
+    const esc = v => String(v !== null && v !== void 0 ? v : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pad = n => String(n).padStart(2, '0');
+    const dstr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const today = () => dstr(new Date());
+    const addDays = (s, n) => { const [y, m, d] = s.split('-').map(Number); return dstr(new Date(y, m - 1, d + n)); };
+    const frDate = s => { if (!s)
+        return ''; const [y, m, d] = s.slice(0, 10).split('-'); return d + '/' + m; };
+    const frTime = iso => { const d = new Date(iso); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + 'h' + pad(d.getMinutes()); };
+    let byId = Object.fromEntries(PROS.map(p => [p.id, p]));
+    /* état d'un prospect = ses appels */
+    function hist(pid) { return calls.filter(c => c.pid === pid).sort((a, b) => a.at < b.at ? 1 : -1); }
+    function status(p) {
+        const h = hist(p.id);
+        if (!h.length)
+            return { k: 'new' };
+        const last = h[0];
+        const tries = h.filter(c => c.res === 'nr' || c.res === 'rep').length;
+        if (last.rappel && last.res !== 'non' && last.res !== 'faux' && last.res !== 'cmd')
+            return { k: 'rap', last, due: last.rappel };
+        if (last.res === 'nr' || last.res === 'rep') {
+            if (tries >= 3)
+                return { k: 'done', last };
+            return { k: last.at.slice(0, 10) === today() ? 'later' : 'retry', last, tries };
+        }
+        return { k: 'done', last };
+    }
+    function match(p) { if (filt !== 'all' && p.p !== filt)
+        return false; if (!q)
+        return true; const s = (p.nom + ' ' + p.ville + ' ' + p.act).toLowerCase(); return s.includes(q); }
+    /* ---------- rendu ---------- */
+    function card(p, st) {
+        const pr = PROD[p.p];
+        let tag = '';
+        if (st.k === 'rap') {
+            const late = st.due < today();
+            tag = `<span class="tag" style="background:${late ? 'var(--bad)' : 'var(--warn)'}">Rappel ${st.due === today() ? "aujourd'hui" : esc(frDate(st.due))}<\/span>`;
+        }
+        else if (st.k === 'retry')
+            tag = `<span class="tag" style="background:var(--grey)">Essai ${st.tries + 1}/3<\/span>`;
+        else if (st.k === 'later')
+            tag = `<span class="tag" style="background:var(--grey)">Réessayer demain<\/span>`;
+        else if (st.k === 'done') {
+            const r = RES[st.last.res];
+            tag = `<span class="tag" style="background:${r.c}">${esc(r.n)}<\/span>`;
+        }
+        const m = p.mail ? ' · a déjà reçu notre email' : '';
+        return `<button class="pc" style="--pcol:${pr.c}" data-id="${esc(p.id)}"><span class="ico" style="background:${pr.c}22">${pr.i}<\/span><span><h3>${esc(p.nom)}<\/h3><span class="meta">${esc(p.act)} · ${esc(p.ville)}${m}<\/span>${tag ? '<br>' + tag : ''}<\/span><span class="go">Appeler<\/span><span class="pcall">📞<\/span><\/button>`;
+    }
+    function renderJour() {
+        const all = PROS.filter(match).map(p => [p, status(p)]);
+        const t = today();
+        const rap = all.filter(([p, s]) => s.k === 'rap').sort((a, b) => a[1].due < b[1].due ? -1 : 1);
+        const due = rap.filter(([p, s]) => s.due <= t), fut = rap.filter(([p, s]) => s.due > t);
+        const todo = all.filter(([p, s]) => s.k === 'new' || s.k === 'retry');
+        const later = all.filter(([p, s]) => s.k === 'later');
+        const done = all.filter(([p, s]) => s.k === 'done');
+        $('#lr').innerHTML = due.length ? due.map(([p, s]) => card(p, s)).join('') : '<div class="empty">Aucun rappel pour aujourd’hui. 👌<\/div>';
+        $('#ln').innerHTML = todo.slice(0, shown).map(([p, s]) => card(p, s)).join('') + (fut.length || later.length ? `<p class="hint" style="margin-top:6px">Plus tard : ${fut.length} rappel(s) prévu(s) après aujourd'hui, ${later.length} à réessayer demain.<\/p>` : '') || '<div class="empty">Liste terminée ! Demande à Tsuna de nouveaux numéros. 🎉<\/div>';
+        $('#more').style.display = todo.length > shown ? '' : 'none';
+        $('#more').textContent = `Voir plus (${todo.length - shown} autres)`;
+        $('#ld').innerHTML = done.length ? done.map(([p, s]) => card(p, s)).join('') : '<div class="empty">Rien encore. Premier appel = premier badge !<\/div>';
+        $('#pf').innerHTML = [['all', 'Tous']].concat(Object.entries(PROD).map(([k, v]) => [k, v.i + ' ' + v.n])).map(([k, n]) => `<button class="chip${filt === k ? ' on' : ''}" data-f="${k}">${esc(n)}<\/button>`).join('');
+    }
+    /* ---------- jeu : niveaux, rangs, quêtes, badges, techniques ---------- */
+    const LVN = ['Bleu du téléphone', 'Apprenti du combiné', 'Voix qui rassure', 'Chasseur de décideurs', 'Vendeur du marché', 'Dompteur de standard', 'Chasseur de rappels', 'Roi de la question', 'Pro du phone', 'Briseur d’objections', 'Closer', 'Maître des dattes', 'Négociateur', 'Machine à précommandes', 'Stratège', 'Légende du souk', 'Grand vizir du phone', 'Maître du Comptoir', 'Mythe vivant', 'Boss final'];
+    const LV = LVN.map((n, i) => [i * 100 + 25 * i * (i - 1), n]);
+    const TIERS = [[0, 'Bronze', '#d08a4a'], [4, 'Argent', '#c9d2e3'], [8, 'Or', '#ffc23d'], [12, 'Platine', '#5ee6d0'], [16, 'Diamant', '#7ab8ff'], [19, 'Légende', '#ff5fa2']];
+    const tierOf = i => { let t = TIERS[0]; for (const x of TIERS)
+        if (i >= x[0])
+            t = x; return t; };
+    const JOINT = c => !['nr', 'rep', 'faux'].includes(c.res);
+    function xpOf(c) { var _a; let x = ((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.xp) || 0; if (['rap', 'oui', 'cmd'].includes(c.res)) {
+        x += Math.min(100, (+c.kg || 0) * 2);
+        x += (+c.interet || 0) * 5;
+    } if (JOINT(c)) {
+        if (c.contact)
+            x += 5;
+        if (c.email)
+            x += 5;
+    } return x; }
+    function weekStart(d) { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m - 1, dd); const w = (t.getDay() + 6) % 7; return dstr(new Date(y, m - 1, dd - w)); }
+    const lesDay = d => LESSONS.filter(l => { var _a; return ((_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok) && (lessons[l.id].at || '').slice(0, 10) === d; }).length;
+    const QD = [
+        { id: 'd15', i: '📞', t: 'Passer 15 appels', goal: 15, xp: 50, v: (cs) => cs.length },
+        { id: 'd5j', i: '🗣️', t: 'Parler à 5 vraies personnes', goal: 5, xp: 30, v: (cs) => cs.filter(JOINT).length },
+        { id: 'd1o', i: '🔥', t: 'Décrocher 1 intéressé', goal: 1, xp: 50, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
+        { id: 'd1l', i: '🎓', t: 'Réussir 1 leçon', goal: 1, xp: 20, v: (cs, d) => lesDay(d) }
+    ];
+    const QW = [
+        { id: 'w60', i: '🏃', t: '60 appels dans la semaine', goal: 60, xp: 150, v: (cs) => cs.length },
+        { id: 'w5o', i: '💎', t: '5 intéressés dans la semaine', goal: 5, xp: 200, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
+        { id: 'w4d', i: '📅', t: 'Appeler 4 jours différents', goal: 4, xp: 100, v: (cs) => new Set(cs.map(c => c.at.slice(0, 10))).size }
+    ];
+    function byDay() { const o = {}; calls.forEach(c => { (o[c.at.slice(0, 10)] || (o[c.at.slice(0, 10)] = [])).push(c); }); return o; }
+    function questXP() {
+        let x = 0;
+        const bd = byDay();
+        const ds = new Set(Object.keys(bd));
+        LESSONS.forEach(l => { var _a; if (((_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok) && lessons[l.id].at)
+            ds.add(lessons[l.id].at.slice(0, 10)); });
+        for (const d of ds) {
+            const cs = bd[d] || [];
+            QD.forEach(q => { if (q.v(cs, d) >= q.goal)
+                x += q.xp; });
+        }
+        const bw = {};
+        calls.forEach(c => { const w = weekStart(c.at.slice(0, 10)); (bw[w] || (bw[w] = [])).push(c); });
+        for (const w in bw)
+            QW.forEach(q => { if (q.v(bw[w]) >= q.goal)
+                x += q.xp; });
+        return x;
+    }
+    function days() { return [...new Set(calls.map(c => c.at.slice(0, 10)))].sort(); }
+    function streak() { const d = new Set(days()); let s = 0, t = today(); if (!d.has(t))
+        t = addDays(t, -1); while (d.has(t)) {
+        s++;
+        t = addDays(t, -1);
+    } return s; }
+    function bestStreak() { const d = days(); let b = 0, s = 0, prev = null; for (const x of d) {
+        s = prev && addDays(prev, 1) === x ? s + 1 : 1;
+        b = Math.max(b, s);
+        prev = x;
+    } return b; }
+    function streakXP() { const d = days(); let x = 0, s = 0, prev = null; for (const k of d) {
+        s = prev && addDays(prev, 1) === k ? s + 1 : 1;
+        if (s >= 2)
+            x += 10 * Math.min(s, 5);
+        prev = k;
+    } return x; }
+    function totalXP() { let x = calls.reduce((s, c) => s + xpOf(c), 0); for (const [k, v] of Object.entries(lessons)) {
+        if (k.startsWith('exam-')) {
+            if (v.ok)
+                x += 100;
+        }
+        else if (k.startsWith('tech-')) {
+            if (v.ok)
+                x += 50;
+        }
+        else {
+            if (v.ok)
+                x += 20;
+            if (v.mission)
+                x += 15;
+        }
+    } return x + questXP() + streakXP(); }
+    function level(x) { let i = 0; while (i + 1 < LV.length && x >= LV[i + 1][0])
+        i++; return i; }
+    function stats() {
+        const kg = calls.filter(c => c.res === 'oui' || c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0);
+        const perDay = {};
+        calls.forEach(c => { const d = c.at.slice(0, 10); perDay[d] = (perDay[d] || 0) + 1; });
+        const early = calls.filter(c => { const d = new Date(c.at); return d.getHours() * 60 + d.getMinutes() < 570; }).length;
+        const prods = new Set(calls.map(c => c.p)).size;
+        const comeback = calls.filter(c => (c.res === 'oui' || c.res === 'cmd') && calls.some(o => o.pid === c.pid && o.res === 'rap' && o.at < c.at)).length;
+        const first = calls.filter(c => (c.res === 'oui' || c.res === 'cmd') && !calls.some(o => o.pid === c.pid && o.at < c.at)).length;
+        const notes = calls.filter(c => JOINT(c) && c.note && c.note.length >= 40).length;
+        const questsDone = (() => { let n = 0; const bd = byDay(); for (const d in bd)
+            QD.forEach(q => { if (q.v(bd[d], d) >= q.goal)
+                n++; }); return n; })();
+        return { n: calls.length, joint: calls.filter(JOINT).length, oui: calls.filter(c => c.res === 'oui').length, cmd: calls.filter(c => c.res === 'cmd').length, non: calls.filter(c => c.res === 'non').length, kg, maxDay: Math.max(0, ...Object.values(perDay)), perDay, contacts: calls.filter(c => c.contact).length, emails: calls.filter(c => c.email).length, raps: calls.filter(c => c.res === 'rap').length, les: LESSONS.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length, exams: MODS.filter(m => { var _a; return (_a = lessons['exam-' + m.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length, missions: LESSONS.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.mission; }).length, techs: Object.keys(lessons).filter(k => k.startsWith('tech-') && lessons[k].ok).length, early, prods, comeback, first, notes, questsDone, best: bestStreak() };
+    }
+    const RAR = { c: ['Commun', '#9aa3b8'], r: ['Rare', '#3de0ff'], e: ['Épique', '#b98cff'], l: ['Légendaire', '#ffc23d'] };
+    const BADGES = [
+        ['📞', 'Premier appel', 'Passer ton 1er appel', 'c', s => [s.n, 1]],
+        ['🔟', 'Échauffé', '10 appels', 'c', s => [s.n, 10]],
+        ['💪', 'Machine', '50 appels', 'r', s => [s.n, 50]],
+        ['💯', 'Centurion', '100 appels', 'e', s => [s.n, 100]],
+        ['🏛️', 'Demi-dieu du phone', '300 appels', 'l', s => [s.n, 300]],
+        ['🗣️', 'Premier contact', 'Noter le prénom d’un décideur', 'c', s => [s.contacts, 1]],
+        ['🕵️', 'Détective', '10 prénoms de décideurs notés', 'r', s => [s.contacts, 10]],
+        ['📧', 'Collectionneur', '10 emails récupérés', 'r', s => [s.emails, 10]],
+        ['✨', 'Premier oui', '1 intéressé', 'c', s => [s.oui + s.cmd, 1]],
+        ['🏅', 'Cinq oui', '5 intéressés', 'r', s => [s.oui + s.cmd, 5]],
+        ['🎯', 'Sniper', 'Un intéressé dès le 1er appel', 'e', s => [s.first, 1]],
+        ['🔁', 'Retour gagnant', 'Un intéressé après un rappel', 'e', s => [s.comeback, 1]],
+        ['💰', 'Première précommande', '1 précommande', 'r', s => [s.cmd, 1]],
+        ['🤝', 'Closer', '3 précommandes', 'e', s => [s.cmd, 3]],
+        ['👑', 'Roi du Ramadan', '10 précommandes', 'l', s => [s.cmd, 10]],
+        ['📦', '100 kg', '100 kg promis au total', 'r', s => [s.kg, 100]],
+        ['🚚', 'Une palette', '500 kg promis au total', 'e', s => [s.kg, 500]],
+        ['🐪', 'La caravane', '1 tonne promise au total', 'l', s => [s.kg, 1000]],
+        ['⚡', 'Journée de feu', '20 appels en un jour', 'r', s => [s.maxDay, 20]],
+        ['🏃', 'Marathon', '30 appels en un jour', 'e', s => [s.maxDay, 30]],
+        ['🌅', 'Lève-tôt', '5 appels avant 9 h 30', 'r', s => [s.early, 5]],
+        ['🔥', '3 jours de suite', 'Appeler 3 jours d’affilée', 'c', s => [s.best, 3]],
+        ['🌟', 'Semaine parfaite', '7 jours d’affilée', 'e', s => [s.best, 7]],
+        ['🛡️', 'Cuir épais', 'Encaisser 10 non', 'r', s => [s.non, 10]],
+        ['⏰', 'Organisé', 'Programmer 5 rappels', 'c', s => [s.raps, 5]],
+        ['🌍', 'Touche-à-tout', 'Appeler pour les 4 produits', 'r', s => [s.prods, 4]],
+        ['✍️', 'Plume d’or', '20 notes détaillées', 'e', s => [s.notes, 20]],
+        ['📜', 'Chasseur de quêtes', 'Réussir 10 quêtes du jour', 'e', s => [s.questsDone, 10]],
+        ['📘', 'Premier diplôme', 'Réussir l’examen d’un module', 'c', s => [s.exams, 1]],
+        ['🧭', 'Homme de terrain', '10 missions terrain faites', 'r', s => [s.missions, 10]],
+        ['🎓', 'Élève modèle', 'Réussir toutes les leçons', 'e', s => [s.les, LESSONS.length]],
+        ['🎖️', 'Diplômé du Comptoir', 'Réussir les 7 examens', 'l', s => [s.exams, MODS.length]],
+        ['🗝️', 'Initié', 'Tester 3 techniques secrètes', 'e', s => [s.techs, 3]],
+        ['🐉', 'Grand maître', 'Tester toutes les techniques', 'l', s => [s.techs, TECHS.length]]
+    ];
+    const TECHS = [
+        { id: 'silence', lv: 3, r: 'r', i: '🤫', t: 'Le silence d’or', x: 'Après avoir donné le prix ou posé ta question de conclusion, tu te TAIS. Le premier qui parle perd. Le silence fait réfléchir le client, et souvent il répond par un chiffre.', ex: '« …6 € HT le kilo. Vous partiriez sur combien ? » (puis tu comptes 5 secondes dans ta tête sans rien dire)', defi: 'Utilise le silence après le prix sur 3 appels.' },
+        { id: 'etiquette', lv: 5, r: 'r', i: '🏷️', t: 'L’étiquette', x: 'Tu mets un mot sur ce que le client ressent, en commençant par « On dirait que… » ou « J’ai l’impression que… ». Il se sent compris et s’ouvre. Technique des négociateurs professionnels.', ex: '« J’ai l’impression que vous avez déjà été déçu par un fournisseur. » « Ah ça oui ! L’an dernier… »', defi: 'Place une étiquette sur 3 clients hésitants.' },
+        { id: 'nonquestion', lv: 7, r: 'e', i: '🙅', t: 'La question qui attend un non', x: 'Les gens adorent dire « non » : ils se sentent en sécurité. Pose ta demande pour que « non » veuille dire « oui ».', ex: '« Ce serait fou de tester 20 kilos avant le Ramadan ? » « Non, pas fou du tout… » / « Ça vous dérange si je vous rappelle jeudi 10 h ? » « Non. »', defi: 'Pose 3 questions « qui attendent un non » pour fixer un rappel ou un test.' },
+        { id: 'calibree', lv: 9, r: 'e', i: '🎛️', t: 'La question « comment »', x: 'Au lieu de te battre contre une objection, tu demandes au client de trouver la solution avec toi. Commence par « Comment » ou « Qu’est-ce qui ».', ex: '« C’est cher. » « Je comprends. Comment je pourrais faire pour que ça marche pour vous ? » ou « Qu’est-ce qu’il faudrait pour que vous testiez ? »', defi: 'Réponds à 3 objections par une question « comment » et note la réponse.' },
+        { id: 'pied', lv: 11, r: 'e', i: '🦶', t: 'Le pied dans la porte', x: 'Quelqu’un qui a dit oui à une petite chose dit plus facilement oui à une plus grande. Commence par un tout petit oui : un email, un rappel, puis 5 kilos.', ex: '« Je peux vous envoyer la fiche ? » (oui) … « Et je vous rappelle jeudi ? » (oui) … « On part sur 20 kilos pour tester ? »', defi: 'Enchaîne 3 petits oui avant de demander une quantité, sur 2 appels.' },
+        { id: 'ancrage', lv: 13, r: 'l', i: '⚓', t: 'L’ancrage', x: 'Le premier chiffre entendu sert de repère. Parle d’abord du gros volume, puis propose le petit : le petit paraît alors facile. Jamais de prix inventé : tu parles de quantités.', ex: '« Certains grossistes prennent une palette entière pour le Ramadan. Pour vous, on pourrait commencer par 50 kilos. »', defi: 'Utilise l’ancrage sur les quantités avec 3 grossistes ou boucheries.' },
+        { id: 'resume', lv: 15, r: 'l', i: '🧾', t: 'Le résumé qui engage', x: 'Avant de raccrocher, tu résumes TOUT ce qui a été dit, avec un « si… alors ». Le client s’engage à voix haute.', ex: '« Donc si je vous envoie la fiche aujourd’hui et que la qualité vous va, on part sur 50 kilos avant le 15 janvier. C’est bien ça ? »', defi: 'Termine 3 appels intéressés par un résumé « si… alors… c’est bien ça ? ».' },
+        { id: 'recommandation', lv: 17, r: 'l', i: '🌐', t: 'La recommandation', x: 'Un client content connaît d’autres commerçants. Demande-lui un nom : un appel recommandé est 10 fois plus chaud qu’un appel à froid.', ex: '« Merci pour votre commande ! Vous connaissez un autre commerçant qui pourrait être intéressé ? Je peux dire que je viens de votre part ? »', defi: 'Demande une recommandation à 2 clients intéressés. Note les noms pour Tsuna.' },
+        { id: 'boss', lv: 20, r: 'l', i: '🐉', t: 'Le mode boss : la relance du gagnant', x: 'Les meilleurs clients sont ceux qui ont déjà dit oui. Avant le Ramadan, rappelle chaque client qui a commandé : « Tout se passe bien ? Vous voulez compléter ? »', ex: '« Bonjour Karim, c’est pour vérifier que tout va bien pour vos 50 kilos. Le Ramadan approche : vous voulez qu’on en ajoute 20 ? »', defi: 'Rappelle tous tes clients précommande avant le 15 janvier.' }
+    ];
+    let prevG = null, ready = false;
+    function gState() { const x = totalXP(), s = stats(), bd = byDay()[today()] || []; return { lv: level(x), q: QD.filter(q => q.v(bd, today()) >= q.goal).map(q => q.id), b: BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).map(b => b[1]) }; }
+    function celebrate() {
+        const g = gState();
+        if (ready && prevG) {
+            if (g.lv > prevG.lv) {
+                levelUp(g.lv);
+                const t = TECHS.find(t => t.lv - 1 === g.lv);
+                if (t)
+                    setTimeout(() => toast('🗝️ Technique débloquée !', t.t), 2900);
+            }
+            else {
+                const nq = QD.find(q => g.q.includes(q.id) && !prevG.q.includes(q.id));
+                const nb = g.b.find(b => !prevG.b.includes(b));
+                if (nq)
+                    setTimeout(() => { toast(`✅ Quête réussie ! +${nq.xp} XP`, nq.t); confetti(60); sfx('win'); }, 1400);
+                else if (nb)
+                    setTimeout(() => { toast('🏅 Badge débloqué !', nb); confetti(50); sfx('win'); }, 1400);
+            }
+        }
+        prevG = g;
+    }
+    function renderHead() {
+        var _a;
+        const x = totalXP(), i = level(x), lo = LV[i][0], hi = (_a = LV[i + 1]) === null || _a === void 0 ? void 0 : _a[0], tr = tierOf(i);
+        $('#av').textContent = i + 1;
+        document.documentElement.style.setProperty('--tier', tr[2]);
+        $('#pseudo').textContent = prof.pseudo || 'Champion';
+        renderScripts();
+        $('#lvname').textContent = `${tr[1]} · Niv. ${i + 1} · ${LV[i][1]}`;
+        $('#xpbar').style.width = hi ? Math.round((x - lo) / (hi - lo) * 100) + '%' : '100%';
+        $('#xptxt').textContent = hi ? `${x} XP · encore ${hi - x} avant le niveau ${i + 2}` : `${x} XP · niveau max !`;
+        const n = calls.filter(c => c.at.slice(0, 10) === today()).length;
+        $('#qnum').textContent = `${n} / ${DAYGOAL} appels`;
+        $('#qn').textContent = n;
+        $('#ring').style.setProperty('--p', Math.min(100, n / DAYGOAL * 100));
+        const tc = calls.filter(c => Date.now() - new Date(c.at) < 15 * 60000).length;
+        const cb = $('#combo');
+        if (tc >= 3) {
+            cb.style.display = 'block';
+            cb.textContent = `🔥 Combo x${tc}`;
+        }
+        else
+            cb.style.display = 'none';
+        $('#qtxt').textContent = n >= DAYGOAL ? 'Quête réussie ! 🎉' : 'appels passés aujourd’hui';
+    }
+    function qrow(q, v) { const ok = v >= q.goal; return `<div class="qrow${ok ? ' ok' : ''}"><span class="qi">${ok ? '✅' : q.i}<\/span><span><b>${esc(q.t)}<\/b><span class="mbar"><i style="width:${Math.min(100, v / q.goal * 100)}%"><\/i><\/span><small>${Math.min(v, q.goal)} / ${q.goal}<\/small><\/span><span class="qx">+${q.xp}<\/span><\/div>`; }
+    function renderProg() {
+        var _a;
+        const s = stats(), x = totalXP(), i = level(x), tr = tierOf(i), hi = (_a = LV[i + 1]) === null || _a === void 0 ? void 0 : _a[0], lo = LV[i][0];
+        const bd = byDay()[today()] || [], ws = weekStart(today()), wc = calls.filter(c => weekStart(c.at.slice(0, 10)) === ws);
+        const st = streak();
+        $('#rank').innerHTML = `<div class="rk" style="--t:${tr[2]}"><div class="rkb">${i + 1}<\/div><div><small>Rang ${esc(tr[1])}<\/small><h2>${esc(LV[i][1])}<\/h2><div class="xpbar"><i style="width:${hi ? Math.round((x - lo) / (hi - lo) * 100) : 100}%"><\/i><\/div><small>${x} XP${hi ? ` · niveau ${i + 2} à ${hi} XP` : ''}<\/small><\/div><div class="flame"><b>🔥 ${st}<\/b><small>jour${st > 1 ? 's' : ''} de suite${st >= 2 ? ` · +${10 * Math.min(st, 5)} XP/jour` : ''}<\/small><\/div><\/div>`;
+        $('#qd').innerHTML = QD.map(q => qrow(q, q.v(bd, today()))).join('');
+        $('#qw').innerHTML = QW.map(q => qrow(q, q.v(wc))).join('');
+        $('#tech').innerHTML = TECHS.map(t => {
+            var _a;
+            const open = i + 1 >= t.lv, done = (_a = lessons['tech-' + t.id]) === null || _a === void 0 ? void 0 : _a.ok, r = RAR[t.r];
+            if (!open)
+                return `<div class="tc lock" style="--r:${r[1]}"><span class="ti">🔒<\/span><div><small style="color:${r[1]}">${r[0]}<\/small><b>Technique secrète<\/b><small>Débloquée au niveau ${t.lv}<\/small><\/div><\/div>`;
+            return `<details class="tc${done ? ' ok' : ''}" style="--r:${r[1]}"><summary><span class="ti">${t.i}<\/span><div><small style="color:${r[1]}">${r[0]} · niveau ${t.lv}<\/small><b>${esc(t.t)}<\/b><small>${done ? 'Testée ✓ +50 XP' : 'Touche pour découvrir'}<\/small><\/div><\/summary><p>${esc(t.x)}<\/p><p class="say">${esc(t.ex)}<\/p><p><b>🎯 Défi :<\/b> ${esc(t.defi)}<\/p><button class="btn" data-tech="${t.id}" ${done ? 'disabled' : ''}>${done ? 'Défi réussi ✓' : 'J’ai réussi le défi (+50 XP)'}<\/button><\/details>`;
+        }).join('');
+        const got = BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).length;
+        $('#bdgn').textContent = `${got} / ${BADGES.length} débloqués`;
+        $('#bdg').innerHTML = BADGES.map(([ic, n, d, r, f]) => { const [v, g] = f(s), ok = v >= g, R = RAR[r]; return `<div class="bd${ok ? ' on' : ''}" style="--r:${R[1]}"><i>${ic}<\/i><b>${n}<\/b><small>${d}<\/small><span class="mbar"><i style="width:${Math.min(100, v / g * 100)}%"><\/i><\/span><em style="color:${R[1]}">${R[0]}${ok ? '' : ` · ${Math.min(v, g)}/${g}`}<\/em><\/div>`; }).join('');
+        $('#pk').innerHTML = [[s.n, 'appels'], [s.joint, 'personnes jointes'], [s.oui + s.cmd, 'intéressés'], [s.kg + ' kg', 'promis']].map(([b, t]) => `<div class="k"><b>${esc(b)}<\/b><span>${t}<\/span><\/div>`).join('');
+        $('#lvls').innerHTML = LV.map((l, j) => { const t = TIERS.find(z => z[0] === j), tech = TECHS.find(z => z.lv === j + 1); return `${t ? `<div class="tierh" style="color:${t[2]}">${t[1]}<\/div>` : ''}<div class="lvrow${j === i ? ' on' : ''}${j < i ? ' past' : ''}" style="--t:${tierOf(j)[2]}"><span class="lvn">${j + 1}<\/span><span>${esc(l[1])}${tech ? ` <em>🗝️ ${esc(tech.t)}<\/em>` : ''}<\/span><small>${l[0]} XP<\/small><\/div>`; }).join('');
+        const t = today(), rows = [];
+        for (let k = 6; k >= 0; k--) {
+            const d = addDays(t, -k);
+            rows.push([d, s.perDay[d] || 0]);
+        }
+        const mx = Math.max(DAYGOAL, ...rows.map(r => r[1]));
+        $('#w7').innerHTML = rows.map(([d, n]) => `<div><span>${frDate(d)}<\/span><span><i style="width:${n / mx * 100}%;background:${n >= DAYGOAL ? 'var(--gold)' : 'var(--vio)'}"><\/i><\/span><b>${n}<\/b><\/div>`).join('');
+        $('#xpr').innerHTML = Object.values(RES).map(r => `<div class="k" style="border-left:6px solid ${r.c}"><b>+${r.xp}<\/b><span>${r.n}<\/span><\/div>`).join('') + [['+2/kg', 'kilos promis (max +100)'], ['+5/⭐', 'par étoile d’intérêt'], ['+5', 'prénom du décideur'], ['+5', 'email récupéré'], ['+20', 'leçon réussie'], ['+15', 'mission terrain'], ['+100', 'examen de module'], ['+50', 'technique testée'], ['+10 à 50', 'par jour de série'], ['jusqu’à +200', 'par quête']].map(([b, t]) => `<div class="k"><b>${b}<\/b><span>${t}<\/span><\/div>`).join('');
+    }
+    function renderScripts() {
+        $('#st').innerHTML = Object.entries(PROD).map(([k, v]) => `<button class="chip${scriptP === k ? ' on' : ''}" data-s="${k}">${v.i} ${v.n}<\/button>`).join('');
+        $('#sbody').innerHTML = scriptHTML(scriptP);
+        $('#objs').innerHTML = OBJ.map(([a, b]) => `<div><b>${esc(a)}<\/b>${esc(b)}<\/div>`).join('');
+    }
+    function fill(t, k, p) { const s = SCRIPTS[k]; return t.replace(/\[prénom\]/g, prof.pseudo && prof.pseudo !== 'Champion' ? prof.pseudo : '[ton prénom]').replace(/\[produit\]/g, s.prod).replace(/\[unité\]/g, s.unite).replace(/\[son prénom\]/g, p && lastContact(p) || '[son prénom]'); }
+    function lastContact(p) { const h = hist(p.id).find(c => c.contact); return h ? h.contact : ''; }
+    function block([t, tip, say, br], k, p, n) { return `<div class="stp"><h4>${n ? n + '. ' : ''}${esc(t)}<\/h4>${tip ? `<p class="tip">💡 ${esc(tip)}<\/p>` : ''}<p class="say">${esc(fill(say, k, p))}<\/p>${br.length ? `<div class="br">${br.map(([a, b]) => `<div><b>Si : ${esc(a)}<\/b><span>➜ ${esc(fill(b, k, p))}<\/span><\/div>`).join('')}<\/div>` : ''}<\/div>`; }
+    function scriptHTML(k, p) { const s = SCRIPTS[k]; const mail = p && p.mail ? `<div class="stp"><p class="tip">📧 Il a déjà reçu notre email. Commence par : « Je vous appelle suite à l\u2019email qu\u2019on vous a envoyé sur nos ${esc(s.prod)}. »<\/p><\/div>` : ''; return `<div class="scr"><h3>${PROD[k].i} ${esc(s.titre)}<\/h3><p class="hint">Pour : ${esc(s.cible)}<\/p><p class="goal">🎯 Le but de l\u2019appel : ${esc(s.but)}<\/p>${mail}${s.etapes.map((e, i) => block(e, k, p, i + 1)).join('')}<h4 class="sep">Les situations<\/h4>${['standard', 'repondeur', 'rappel', 'commande'].map(x => block(COMMUN[x], k, p, 0)).join('')}<\/div>`; }
+    let LV2 = { m: null, l: null, exam: null, step: 0, ans: [] };
+    function modDone(m) { return m.lec.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length; }
+    function modOpen(i) { var _a; return i === 0 || ((_a = lessons['exam-' + MODS[i - 1].id]) === null || _a === void 0 ? void 0 : _a.ok) || modDone(MODS[i - 1]) === MODS[i - 1].lec.length; }
+    function renderLessons() {
+        const el = $('#les');
+        if (LV2.exam) {
+            renderExam(el);
+            return;
+        }
+        if (LV2.l) {
+            renderLesson(el);
+            return;
+        }
+        if (LV2.m) {
+            const m = MODS.find(x => x.id === LV2.m);
+            const ex = lessons['exam-' + m.id];
+            el.innerHTML = `<button class="btn" data-lb="back">← Tous les modules<\/button><div class="mhead"><span class="mi">${m.i}<\/span><div><h2>${esc(m.t)}<\/h2><p class="hint">${esc(m.d)}<\/p><\/div><\/div>
+  <div class="llist">${m.lec.map((l, i) => { const s = lessons[l.id] || {}; return `<button class="lrow${s.ok ? ' ok' : ''}" data-lo="${l.id}"><span class="num">${s.ok ? '✓' : i + 1}<\/span><span><b>${esc(l.t)}<\/b><small>${s.ok ? 'Réussie · +20 XP' : '3 min · quiz de 3 questions'}${s.mission ? ' · mission faite ✓' : ''}<\/small><\/span><span class="go">${s.ok ? 'Revoir' : 'Commencer'}<\/span><\/button>`; }).join('')}
+  <button class="lrow exam${(ex === null || ex === void 0 ? void 0 : ex.ok) ? ' ok' : ''}" data-ex="${m.id}"><span class="num">${(ex === null || ex === void 0 ? void 0 : ex.ok) ? '🏅' : '🎯'}<\/span><span><b>Examen du module<\/b><small>${(ex === null || ex === void 0 ? void 0 : ex.ok) ? 'Réussi · +100 XP · diplôme obtenu' : '6 questions, 5 bonnes pour réussir · +100 XP'}<\/small><\/span><span class="go">${(ex === null || ex === void 0 ? void 0 : ex.ok) ? 'Refaire' : 'Passer'}<\/span><\/button><\/div>`;
+            return;
+        }
+        const tot = LESSONS.length, done = LESSONS.filter(l => { var _a; return (_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length, ex = MODS.filter(m => { var _a; return (_a = lessons['exam-' + m.id]) === null || _a === void 0 ? void 0 : _a.ok; }).length;
+        el.innerHTML = `<div class="fhero"><div><h2>Formation du Comptoir<\/h2><p>7 modules pour passer de débutant à vendeur pro au téléphone. Chaque leçon : l’explication, un bon et un mauvais exemple, un quiz et une mission à faire pendant tes vrais appels.<\/p><\/div><div class="fstat"><b>${done}/${tot}<\/b><small>leçons<\/small><b>${ex}/${MODS.length}<\/b><small>diplômes<\/small><\/div><\/div>
+ <div class="path">${MODS.map((m, i) => { var _a; const d = modDone(m), open = modOpen(i), ok = (_a = lessons['exam-' + m.id]) === null || _a === void 0 ? void 0 : _a.ok; return `<button class="mcard${open ? '' : ' lock'}${ok ? ' ok' : ''}" data-mo="${m.id}" ${open ? '' : 'disabled'}><span class="mi">${open ? m.i : '🔒'}<\/span><span class="mt"><small>Module ${i + 1}<\/small><b>${esc(m.t)}<\/b><span class="hint">${esc(m.d)}<\/span><span class="mbar"><i style="width:${d / m.lec.length * 100}%"><\/i><\/span><small>${d}/${m.lec.length} leçons${ok ? ' · 🏅 diplômé' : ''}<\/small><\/span><\/button>`; }).join('')}<\/div>
+ <p class="hint">Un module se débloque quand tu as fini toutes les leçons du module d’avant.<\/p>`;
+    }
+    function renderLesson(el) {
+        const l = LESSONS.find(x => x.id === LV2.l), m = MODS.find(x => x.id === l.mod), s = lessons[l.id] || {};
+        const qz = l.quiz.map((q, qi) => `<div class="qblk"><b>${qi + 1}. ${esc(q.q)}<\/b><div class="qz">${q.o.map((o, j) => { const a = LV2.ans[qi]; const cls = a === undefined ? '' : (j === q.a && a !== undefined ? 'good' : (j === a ? 'badc' : '')); return `<button data-q="${qi}" data-a="${j}" class="${cls}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`; }).join('')}<\/div><\/div>`).join('');
+        const answered = LV2.ans.filter(x => x !== undefined).length, good = l.quiz.filter((q, i) => LV2.ans[i] === q.a).length;
+        let res = '';
+        if (answered === l.quiz.length) {
+            res = good === l.quiz.length ? `<div class="qres ok">🎉 Parfait, ${good}/${l.quiz.length} ! Leçon réussie${s.ok ? '' : ' : +20 XP'}.<\/div>` : `<div class="qres ko">${good}/${l.quiz.length}. Il faut tout bon pour valider. <button class="btn" data-lb="retry">Recommencer le quiz<\/button><\/div>`;
+        }
+        const idx = m.lec.findIndex(x => x.id === l.id), next = m.lec[idx + 1];
+        el.innerHTML = `<button class="btn" data-lb="mod">← ${esc(m.t)}<\/button>
+ <article class="lesson"><small class="n">${m.i} Module ${MODS.indexOf(m) + 1} · Leçon ${idx + 1}/${m.lec.length}<\/small><h2>${esc(l.t)}<\/h2><p class="intro">${esc(l.intro)}<\/p>
+ <h4>Ce qu’il faut faire<\/h4><ul>${l.pts.map(p => `<li>${esc(p)}<\/li>`).join('')}<\/ul>
+ <div class="ex2"><div class="exg"><b>✅ Bon exemple<\/b><p>${esc(l.bon)}<\/p><\/div><div class="exb"><b>❌ À éviter<\/b><p>${esc(l.mauvais)}<\/p><\/div><\/div>
+ <div class="ret">🧠 À retenir : <b>${esc(l.ret)}<\/b><\/div>
+ <h4>Quiz<\/h4>${qz}${res}
+ <div class="mis${s.mission ? ' ok' : ''}"><b>🎯 Mission terrain<\/b><p>${esc(l.mission)}<\/p><button class="btn" data-lb="mission" ${s.mission ? 'disabled' : ''}>${s.mission ? 'Mission faite ✓ +15 XP' : 'J’ai fait la mission (+15 XP)'}<\/button><\/div>
+ <div class="row">${next ? `<button class="go" data-lo="${next.id}">Leçon suivante →<\/button>` : `<button class="go" data-ex="${m.id}">Passer l’examen du module →<\/button>`}<\/div><\/article>`;
+    }
+    function renderExam(el) {
+        const m = MODS.find(x => x.id === LV2.exam), Q = LV2.qs;
+        if (LV2.step >= Q.length) {
+            const good = Q.filter((q, i) => LV2.ans[i] === q.a).length, ok = good >= 5;
+            el.innerHTML = `<button class="btn" data-lb="mod">← ${esc(m.t)}<\/button><div class="lesson center"><h2>${ok ? '🏅 Diplôme obtenu !' : 'Presque !'}<\/h2><p class="big">${good} / ${Q.length}<\/p><p>${ok ? 'Module « ' + esc(m.t) + ' » validé. +100 XP' : 'Il faut 5 bonnes réponses. Relis les leçons et retente.'}<\/p><div class="row" style="justify-content:center"><button class="go" data-ex="${m.id}">${ok ? 'Refaire' : 'Retenter'}<\/button><button class="btn" data-lb="back">Tous les modules<\/button><\/div><\/div>`;
+            return;
+        }
+        const q = Q[LV2.step], a = LV2.ans[LV2.step];
+        el.innerHTML = `<button class="btn" data-lb="mod">← Quitter l’examen<\/button><div class="lesson"><small class="n">${m.i} Examen · question ${LV2.step + 1}/${Q.length}<\/small><div class="mbar"><i style="width:${LV2.step / Q.length * 100}%"><\/i><\/div><h3 style="margin:14px 0">${esc(q.q)}<\/h3><div class="qz">${q.o.map((o, j) => `<button data-eq="${j}" class="${a === undefined ? '' : (j === q.a ? 'good' : (j === a ? 'badc' : ''))}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`).join('')}<\/div>${a !== undefined ? `<div class="row" style="margin-top:12px"><button class="go" data-lb="enext">${LV2.step + 1 < Q.length ? 'Question suivante →' : 'Voir le résultat'}<\/button><\/div>` : ''}<\/div>`;
+    }
+    function startExam(id) { const m = MODS.find(x => x.id === id); const all = m.lec.flatMap(l => l.quiz); for (let i = all.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [all[i], all[j]] = [all[j], all[i]];
+    } LV2 = { m: id, l: null, exam: id, step: 0, ans: [], qs: all.slice(0, 6) }; renderLessons(); scrollTo({ top: 0 }); }
+    async function saveLesson(id, patch) { lessons[id] = Object.assign(Object.assign(Object.assign({}, (lessons[id] || {})), patch), { at: new Date().toISOString() }); renderAll(); try {
+        await API.call('setLesson', id, JSON.stringify(lessons[id]));
+    }
+    catch (e) {
+        banner('Progression non enregistrée : vérifie ta connexion.');
+    } }
+    function renderSuivi() {
+        const s = stats();
+        $('#sk').innerHTML = [[s.n, 'appels'], [s.joint, 'joints'], [s.oui, 'intéressés'], [s.cmd, 'précommandes'], [s.kg + ' kg', 'promis'], [calls.filter(c => c.at.slice(0, 10) === today()).length, "aujourd'hui"]].map(([b, t]) => `<div class="k"><b>${esc(b)}<\/b><span>${t}<\/span><\/div>`).join('');
+        const last = {};
+        [...calls].sort((a, b) => a.at < b.at ? -1 : 1).forEach(c => last[c.pid] = c);
+        const hot = Object.values(last).filter(c => c.res === 'oui' || c.res === 'cmd' || (c.res === 'rap' && c.interet >= 3));
+        const head = '<thead><tr><th>Quand<\/th><th>Prospect<\/th><th>Résultat<\/th><th>Intérêt<\/th><th>Kg<\/th><th>Contact<\/th><th>Email<\/th><th>Rappel<\/th><th>Note<\/th><\/tr><\/thead>';
+        const row = c => { var _a; const r = RES[c.res] || { n: c.res, c: '#888' }; return `<tr><td>${esc(frTime(c.at))}<\/td><td><b>${esc(c.nom)}<\/b><br><small>${esc(((_a = PROD[c.p]) === null || _a === void 0 ? void 0 : _a.n) || '')} · ${esc(c.tel || '')}<\/small><\/td><td><span class="tag" style="background:${r.c}">${esc(r.n)}<\/span><\/td><td>${'⭐'.repeat(+c.interet || 0)}<\/td><td>${esc(c.kg || '')}<\/td><td>${esc(c.contact || '')}<\/td><td>${esc(c.email || '')}<\/td><td>${esc(frDate(c.rappel))}<\/td><td>${esc(c.note || '')}<\/td><\/tr>`; };
+        $('#tint').innerHTML = hot.length ? head + '<tbody>' + hot.sort((a, b) => a.at < b.at ? 1 : -1).map(row).join('') + '<\/tbody>' : '<caption class="empty">Pas encore d’intéressé. 🔥<\/caption>';
+        const all = [...calls].sort((a, b) => a.at < b.at ? 1 : -1);
+        $('#tall').innerHTML = all.length ? head + '<tbody>' + all.map(row).join('') + '<\/tbody>' : '<caption class="empty">Aucun appel pour l’instant.<\/caption>';
+    }
+    function renderAll() { renderHead(); renderJour(); renderProg(); renderLessons(); renderSuivi(); celebrate(); }
+    /* ---------- fiche d'appel ---------- */
+    function openCall(id) {
+        const p = byId[id];
+        if (!p)
+            return;
+        cur = p;
+        const h = hist(id), prev = h[0] || {};
+        form = { res: '', interet: prev.interet || 0, kg: prev.kg || '', contact: prev.contact || '', email: prev.email || '', note: '', rappel: '' };
+        const pr = PROD[p.p];
+        const num = p.tel.replace(/[^\d+]/g, '');
+        $('#dc').innerHTML = `<div class="dh"><button class="x" id="cx" aria-label="Fermer">✕<\/button><div class="meta">${pr.i} ${esc(pr.n)}<\/div><h2>${esc(p.nom)}<\/h2><div class="meta">${esc(p.act)} · ${esc(p.ville)}<\/div><\/div>
+ <div class="db">
+  <div class="tel"><a class="callbtn" href="tel:${esc(num)}">📞 ${esc(p.tel)}<\/a><button class="btn" id="cp">Copier le numéro<\/button>${p.mail ? '<span class="tag" style="background:var(--blue)">A déjà reçu notre email : « Je vous appelle suite à notre email »<\/span>' : ''}<\/div>
+  ${h.length ? `<div class="hist"><b>Déjà appelé ${h.length} fois<\/b>${h.map(c => { var _a; return `<div>${esc(frTime(c.at))} · <b>${esc(((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.n) || c.res)}<\/b>${c.contact ? ' · ' + esc(c.contact) : ''}${c.note ? ' · ' + esc(c.note) : ''}<\/div>`; }).join('')}<\/div>` : ''}
+  <details><summary class="btn" style="display:inline-block">📜 Voir le script ${esc(pr.n)}<\/summary>${scriptHTML(p.p, p)}<\/details>
+  <h3>Comment ça s’est passé ?<\/h3>
+  <div class="res" id="rb">${Object.entries(RES).map(([k, r]) => `<button data-r="${k}" style="background:${r.c}">${r.e} ${esc(r.n)}<small>${esc(r.s)} · +${r.xp} XP<\/small><\/button>`).join('')}<\/div>
+  <div id="more2" style="display:none;gap:12px" >
+   <div><b>Intérêt<\/b><div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button data-s="${i}" aria-label="${i} étoile(s)">★<\/button>`).join('')}<\/div><\/div>
+   <div class="f">
+    <label>Prénom du décideur<input id="fc" value="${esc(form.contact)}" autocomplete="off"><\/label>
+    <label>Email<input id="fe" type="email" value="${esc(form.email)}" autocomplete="off"><\/label>
+    <label id="lkg">Kilos (ou quantité) à peu près<input id="fk" inputmode="decimal" value="${esc(form.kg)}"><\/label>
+    <label>Rappeler le<input id="fr" type="date"><\/label>
+   <\/div>
+  <\/div>
+  <label>Note (ce qu’il a dit, ses questions…)<textarea id="fn" rows="3"><\/textarea><\/label>
+  <div class="savebar"><button class="save" id="sv" disabled>Choisis un résultat<\/button><\/div>
+ <\/div>`;
+        $('#dlg').showModal();
+        paintForm();
+    }
+    function paintForm() {
+        document.querySelectorAll('#rb button').forEach(b => b.classList.toggle('on', b.dataset.r === form.res));
+        const show = ['rap', 'oui', 'cmd', 'non'].includes(form.res);
+        $('#more2').style.display = show ? 'grid' : 'none';
+        document.querySelectorAll('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.s <= form.interet));
+        const sv = $('#sv');
+        if (!form.res) {
+            sv.disabled = true;
+            sv.textContent = 'Choisis un résultat';
+        }
+        else {
+            const x = xpOf(form);
+            sv.disabled = false;
+            sv.textContent = `Enregistrer · +${x} XP`;
+        }
+    }
+    async function saveCall() {
+        const p = cur;
+        if (!p || !form.res)
+            return;
+        const rap = form.res === 'rap' && !form.rappel ? addDays(today(), 2) : form.rappel;
+        const c = { pid: p.id, nom: p.nom, tel: p.tel, p: p.p, ville: p.ville, res: form.res, interet: +form.interet || 0, kg: form.kg ? String(form.kg).trim() : '', contact: form.contact.trim(), email: form.email.trim(), note: $('#fn').value.trim(), rappel: rap || '', at: new Date().toISOString(), par: prof.pseudo || '' };
+        c.xp = xpOf(c);
+        $('#sv').disabled = true;
+        $('#sv').textContent = 'Enregistrement…';
+        try {
+            await API.call('addCall', JSON.stringify(c));
+            calls.push(c);
+            renderAll();
+            $('#dlg').close();
+            toast(`+${c.xp} XP`, RES[c.res].n + ' · ' + p.nom);
+            sfx(c.res === 'cmd' || c.res === 'oui' ? 'win' : 'ok');
+            if (c.res === 'oui' || c.res === 'cmd')
+                confetti(c.res === 'cmd' ? 120 : 60);
+        }
+        catch (e) {
+            $('#sv').disabled = false;
+            $('#sv').textContent = 'Réessayer';
+            banner(e && e.code === 'quota_exceeded' ? 'La base est pleine : préviens Tsuna.' : 'Pas enregistré. Vérifie ta connexion et réessaie. Si ça continue, demande à Tsuna de t’inviter comme « Éditeur ».');
+        }
+    }
+    let tt;
+    function toast(a, b) { const t = $('#toast'); t.innerHTML = esc(a) + (b ? `<small>${esc(b)}<\/small>` : ''); t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+    function confetti(n) { if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return; const cols = ['#ffc23d', '#ff5fa2', '#3de0ff', '#8f7bff', '#2fd07f']; for (let i = 0; i < n; i++) {
+        const d = document.createElement('i');
+        d.className = 'cf';
+        d.style.left = Math.random() * 100 + 'vw';
+        d.style.background = cols[i % 5];
+        d.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+        d.style.animationDelay = Math.random() * .4 + 's';
+        d.style.borderRadius = i % 3 ? '2px' : '50%';
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 3800);
+    } }
+    function levelUp(i) { const o = document.createElement('div'); o.className = 'lvup'; o.innerHTML = `<div>NIVEAU ${i + 1} !<small>${esc(tierOf(i)[1])} · ${esc(LV[i][1])}<\/small><\/div>`; document.body.appendChild(o); confetti(150); sfx('lvl'); setTimeout(() => o.remove(), 2700); }
+    let ac;
+    function sfx(k) { try {
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        const notes = { ok: [660, 880], win: [523, 659, 784, 1046], lvl: [523, 659, 784, 1046, 1318] }[k] || [660];
+        notes.forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, ac.currentTime + i * .09); g.gain.exponentialRampToValueAtTime(.12, ac.currentTime + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + i * .09 + .25); o.connect(g).connect(ac.destination); o.start(ac.currentTime + i * .09); o.stop(ac.currentTime + i * .09 + .3); });
+    }
+    catch (_a) { } }
+    function banner(m) { const b = $('#banner'); b.textContent = m; b.style.display = m ? 'block' : 'none'; }
+    /* ---------- navigation ---------- */
+    const VIEWS = ['jour', 'scripts', 'apprendre', 'progres', 'suivi'];
+    function route() { const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'jour'; document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v)); document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.t === v)); }
+    addEventListener('hashchange', route);
+    /* ---------- événements ---------- */
+    document.addEventListener('click', async (e) => {
+        var _a, _b;
+        const t = e.target;
+        const pc = t.closest('.pc');
+        if (pc) {
+            openCall(pc.dataset.id);
+            return;
+        }
+        const f = t.closest('[data-f]');
+        if (f) {
+            filt = f.dataset.f;
+            shown = 12;
+            renderJour();
+            return;
+        }
+        const s = t.closest('#st [data-s]');
+        if (s) {
+            scriptP = s.dataset.s;
+            renderScripts();
+            return;
+        }
+        if (t.id === 'more') {
+            shown += 12;
+            renderJour();
+            return;
+        }
+        if (t.id === 'cx') {
+            $('#dlg').close();
+            return;
+        }
+        if (t.id === 'cp') {
+            try {
+                await navigator.clipboard.writeText(cur.tel);
+                t.textContent = 'Copié ✓';
+            }
+            catch (_c) {
+                t.textContent = cur.tel;
+            }
+            return;
+        }
+        const r = t.closest('#rb [data-r]');
+        if (r) {
+            form.res = r.dataset.r;
+            if (form.res === 'rap' && !$('#fr').value) {
+                $('#fr').value = addDays(today(), 2);
+                form.rappel = $('#fr').value;
+            }
+            if (form.res === 'oui' && !$('#fr').value) {
+                $('#fr').value = addDays(today(), 3);
+                form.rappel = $('#fr').value;
+            }
+            $('#lkg').firstChild.textContent = cur.p === 'd' ? 'Kilos à peu près' : 'Quantité à peu près (bouteilles, flacons…)';
+            paintForm();
+            return;
+        }
+        const st = t.closest('#stars [data-s]');
+        if (st) {
+            form.interet = +st.dataset.s === form.interet ? 0 : +st.dataset.s;
+            paintForm();
+            return;
+        }
+        if (t.id === 'sv') {
+            saveCall();
+            return;
+        }
+        const lb = t.closest('[data-lb]'), mo = t.closest('[data-mo]'), lo = t.closest('[data-lo]'), ex = t.closest('[data-ex]'), qq = t.closest('[data-q]'), eq = t.closest('[data-eq]');
+        if (mo) {
+            LV2 = { m: mo.dataset.mo, l: null, exam: null, ans: [] };
+            renderLessons();
+            scrollTo({ top: 0 });
+            return;
+        }
+        if (lo) {
+            LV2 = { m: LESSONS.find(x => x.id === lo.dataset.lo).mod, l: lo.dataset.lo, exam: null, ans: [] };
+            renderLessons();
+            scrollTo({ top: 0 });
+            return;
+        }
+        if (ex) {
+            startExam(ex.dataset.ex);
+            return;
+        }
+        if (qq) {
+            const L = LESSONS.find(x => x.id === LV2.l);
+            LV2.ans[+qq.dataset.q] = +qq.dataset.a;
+            const done = L.quiz.every((q, i) => LV2.ans[i] !== undefined), good = L.quiz.every((q, i) => LV2.ans[i] === q.a);
+            if (done && good && !((_a = lessons[L.id]) === null || _a === void 0 ? void 0 : _a.ok)) {
+                toast('+20 XP', 'Leçon réussie : ' + L.t);
+                sfx('ok');
+                confetti(40);
+                await saveLesson(L.id, { ok: true });
+            }
+            else
+                renderLessons();
+            return;
+        }
+        if (eq) {
+            LV2.ans[LV2.step] = +eq.dataset.eq;
+            renderLessons();
+            return;
+        }
+        if (lb) {
+            const k = lb.dataset.lb;
+            if (k === 'back') {
+                LV2 = { m: null, l: null, exam: null, ans: [] };
+                renderLessons();
+            }
+            else if (k === 'mod') {
+                LV2 = { m: LV2.m, l: null, exam: null, ans: [] };
+                renderLessons();
+            }
+            else if (k === 'retry') {
+                LV2.ans = [];
+                renderLessons();
+            }
+            else if (k === 'mission') {
+                toast('+15 XP', 'Mission terrain validée');
+                sfx('ok');
+                await saveLesson(LV2.l, { mission: true });
+            }
+            else if (k === 'enext') {
+                LV2.step++;
+                if (LV2.step >= LV2.qs.length) {
+                    const good = LV2.qs.filter((q, i) => LV2.ans[i] === q.a).length;
+                    if (good >= 5 && !((_b = lessons['exam-' + LV2.exam]) === null || _b === void 0 ? void 0 : _b.ok)) {
+                        toast('🏅 +100 XP', 'Diplôme du module obtenu !');
+                        sfx('lvl');
+                        confetti(120);
+                        await saveLesson('exam-' + LV2.exam, { ok: true });
+                        return;
+                    }
+                }
+                renderLessons();
+            }
+            scrollTo({ top: 0 });
+            return;
+        }
+        const te = t.closest('[data-tech]');
+        if (te) {
+            toast('+50 XP', 'Technique maîtrisée !');
+            sfx('win');
+            confetti(60);
+            await saveLesson('tech-' + te.dataset.tech, { ok: true });
+            return;
+        }
+        if (t.id === 'pseudo') {
+            const n = await ask();
+            if (n) {
+                prof.pseudo = n;
+                renderHead();
+                try {
+                    await API.call('setProf', JSON.stringify({ pseudo: n }));
+                }
+                catch (_d) { }
+            }
+            return;
+        }
+        if (t.id === 'csv') {
+            const cols = ['at', 'nom', 'tel', 'ville', 'p', 'res', 'interet', 'kg', 'contact', 'email', 'rappel', 'note', 'xp', 'pid'];
+            const lines = [cols.join(';')].concat([...calls].sort((a, b) => a.at < b.at ? -1 : 1).map(c => cols.map(k => { var _a, _b, _c; return '"' + String(k === 'res' ? (((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.n) || c.res) : k === 'p' ? (((_b = PROD[c.p]) === null || _b === void 0 ? void 0 : _b.n) || c.p) : (_c = c[k]) !== null && _c !== void 0 ? _c : '').replace(/"/g, '""') + '"'; }).join(';')));
+            try {
+                await navigator.clipboard.writeText(lines.join('\n'));
+                $('#csvok').textContent = 'Copié ✓ colle-le dans un tableur';
+            }
+            catch (_e) {
+                $('#csvok').textContent = 'Copie refusée par le navigateur';
+            }
+            return;
+        }
+    });
+    document.addEventListener('input', e => {
+        const t = e.target;
+        if (!form)
+            return;
+        if (t.id === 'fc')
+            form.contact = t.value;
+        if (t.id === 'fe')
+            form.email = t.value;
+        if (t.id === 'fk')
+            form.kg = t.value.replace(',', '.');
+        if (t.id === 'fr')
+            form.rappel = t.value;
+        if (['fc', 'fe', 'fk'].includes(t.id))
+            paintForm();
+        if (t.id === 'q') {
+            q = t.value.trim().toLowerCase();
+            shown = 12;
+            renderJour();
+        }
+    });
+    function ask() { return new Promise(res => { $('#dc').innerHTML = `<div class="dh"><h2>Ton pseudo<\/h2><\/div><div class="db"><label>Comment on t’appelle ?<input id="pn" maxlength="24" value="${esc(prof.pseudo || '')}"><\/label><div class="row"><button class="save" id="pok" style="flex:1">OK<\/button><button class="btn" id="pno">Annuler<\/button><\/div><\/div>`; const d = $('#dlg'); d.showModal(); $('#pn').focus(); $('#pok').onclick = () => { const v = $('#pn').value.trim(); d.close(); res(v); }; $('#pno').onclick = () => { d.close(); res(''); }; }); }
+    /* ---------- données (Google Sheet via Apps Script) ---------- */
+    const LIVE = typeof google !== 'undefined' && google.script && google.script.run;
+    const EXEC = 'https://script.google.com/macros/s/AKfycbz33GeQlM6FcVr_Wdvzz9z3hvaNn_jWXokh_ausPb2GAlAZor8Dd7ZNGYigNkOfh7MW0Q/exec';
+    let KEY = '';
+    try {
+        const m = /[?&]k=([^&#]+)/.exec(location.search);
+        if (m) {
+            KEY = decodeURIComponent(m[1]);
+            try {
+                localStorage.setItem('ls-key', KEY);
+            }
+            catch (e) { }
+        }
+        else {
+            KEY = localStorage.getItem('ls-key') || '';
+        }
+    }
+    catch (e) { }
+    const WEB = !LIVE && EXEC.indexOf('http') === 0 && !!KEY;
+    const API = { call(fn) {
+            const args = [].slice.call(arguments, 1);
+            if (LIVE)
+                return new Promise((res, rej) => { const r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r, args); });
+            if (WEB)
+                return fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: KEY, fn: fn, args: args }) }).then(r => r.json()).then(d => { if (!d.ok)
+                    throw new Error(d.err); return d.r; });
+            return Promise.resolve(fn === 'getData' ? JSON.stringify({ calls: [], lessons: {}, prof: null }) : 'ok');
+        } };
+    route();
+    renderScripts();
+    renderAll();
+    banner('Chargement de tes données…');
+    API.call('getData').then(s => { const d = JSON.parse(s); if (d.pros && d.pros.length) {
+        PROS = d.pros;
+        byId = Object.fromEntries(PROS.map(p => [p.id, p]));
+    } calls = d.calls || []; lessons = d.lessons || {}; if (d.prof && d.prof.pseudo)
+        prof = d.prof; banner(LIVE || WEB ? '' : (EXEC.indexOf('http') === 0 ? 'Lien incomplet : demande le bon lien à Tsuna.' : 'Mode essai : rien n\u2019est enregistré.')); renderAll(); ready = true; }).catch(() => { banner('Impossible de charger tes données. Vérifie ta connexion et recharge la page.'); ready = true; });
+}
+
+</script>
+</body>
+</html>
