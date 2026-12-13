@@ -1308,7 +1308,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         PROS = d.pros;
         byId = Object.fromEntries(PROS.map(p => [p.id, p]));
     } calls = d.calls || []; lessons = d.lessons || {}; if (d.prof && d.prof.pseudo)
-        prof = d.prof; banner(LIVE || WEB ? '' : (EXEC.indexOf('http') === 0 ? 'Lien incomplet : demande le bon lien à Tsuna.' : 'Mode essai : rien n\u2019est enregistré.')); renderAll(); ready = true; }).catch(() => { banner('Impossible de charger tes données. Vérifie ta connexion et recharge la page.'); ready = true; });
+        prof = d.prof; banner(LIVE || WEB ? '' : (EXEC.indexOf('http') === 0 ? 'Lien incomplet : demande le bon lien à Tsuna.' : 'Mode essai : rien n\u2019est enregistré.')); renderAll(); ready = true; }).catch(e => { banner('Impossible de charger tes données. Vérifie ta connexion et recharge la page. (' + (e && e.message || e) + ')'); ready = true; });
 }
 
 </script>
