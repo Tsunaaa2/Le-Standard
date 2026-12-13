@@ -1549,6 +1549,14 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     /* barre du bas : sortie de l'en-tête sur téléphone (bug d'affichage Safari/Android) */
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
+    /* mise à jour automatique : recharge si une nouvelle version est en ligne */
+    const BUILD = '1797183979';
+    function checkUpdate() { if (location.protocol !== 'https:')
+        return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
+        location.reload(); }).catch(() => { }); }
+    setTimeout(checkUpdate, 3000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden)
+        checkUpdate(); });
     /* installation sur l'écran d'accueil */
     let instEv = null;
     (function () {
