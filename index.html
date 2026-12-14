@@ -353,7 +353,7 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
  <div class="banner" id="banner"></div>
 
  <section data-v="jour">
-  <div class="inst" id="inst"><div><b>📲 Mets l'app en plein écran</b><span id="insttxt">Menu du navigateur (⋮ ou ⇧) puis « Ajouter à l'écran d'accueil ». Plus de barre d'adresse !</span></div><button class="btn" id="instgo" style="display:none">Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></div>
+  <div class="inst" id="inst"><div><b>📲 Mets l'app en plein écran</b><span id="insttxt">Dans Chrome : touche ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).</span></div><button class="btn" id="instgo" style="display:none">Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></div>
   <div id="next"></div>
   <div id="coach"></div>
   <div class="row">
@@ -1834,13 +1834,19 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797267240';
+    const BUILD = '1797267767';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
     setTimeout(checkUpdate, 3000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden)
         checkUpdate(); });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        try {
+            navigator.serviceWorker.register('sw.js').catch(() => { });
+        }
+        catch (e) { }
+    }
     /* installation sur l'écran d'accueil */
     let instEv = null;
     (function () {
