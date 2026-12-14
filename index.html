@@ -318,6 +318,13 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
 .dsec{margin:10px 0;padding:12px 14px;border-radius:14px;background:#1c1740}.dsec b{color:var(--gold)}.dsec p{margin:6px 0 0;font-size:14px;line-height:1.5}
 .doc a{color:#5ee6d0}
 .flist{display:grid;gap:8px}.fr{padding:12px 14px;border-radius:14px;background:#1c1740}.fr b{display:block}.fr small{color:#cfc6ff}.fr p{margin:6px 0 0;font-size:13px;color:#d8d0ff}.fr .tag{margin-left:6px}
+
+.bloc{margin:12px 0;padding:14px;border-radius:16px;background:#2a2150;box-shadow:inset 0 0 0 1px #ffc23d55;display:grid;gap:8px}
+.bloc>b{color:var(--gold);font:800 17px "Baloo 2",sans-serif}.bloc>small{color:#cfc6ff;font-size:12px;margin-top:-6px}
+.bloc .f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bloc label{display:grid;gap:4px;font-size:13px;font-weight:700}
+.bloc input,.bloc textarea{width:100%;box-sizing:border-box;font-size:16px}
+.svst{display:inline-block;margin-top:4px;font-size:11px;color:#2fd27a;font-weight:800}.svst.wait{color:var(--gold)}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -330,7 +337,7 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
    <h1>Salut <button class="pseudo" id="pseudo" title="Changer de pseudo">Champion</button></h1>
    <div class="lv" id="lvname">Niveau 1 · Bleu du téléphone</div>
    <div class="xpbar"><i id="xpbar" style="width:0%"></i></div>
-   <div class="xptxt" id="xptxt">0 XP</div>
+   <div class="xptxt" id="xptxt">0 XP</div><span class="svst" id="svst"></span>
   </div>
   <div class="quest"><div class="ring" id="ring" style="--p:0"><span id="qn">0</span></div><div><small>Quête du jour</small><b id="qnum">0 / 15 appels</b><small id="qtxt">appels passés aujourd'hui</small><div class="combo" id="combo"></div></div></div>
  </div>
@@ -1380,12 +1387,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         el.innerHTML = `<button class="btn" data-lb="mod">← Quitter l’examen<\/button><div class="lesson"><small class="n">${m.i} Examen · question ${LV2.step + 1}/${Q.length}<\/small><div class="mbar"><i style="width:${LV2.step / Q.length * 100}%"><\/i><\/div><h3 style="margin:14px 0">${esc(q.q)}<\/h3><div class="qz">${q.o.map((o, j) => `<button data-eq="${j}" class="${a === undefined ? '' : (j === q.a ? 'good' : (j === a ? 'badc' : ''))}" ${a !== undefined ? 'disabled' : ''}>${esc(o)}<\/button>`).join('')}<\/div>${a !== undefined ? `<div class="row" style="margin-top:12px"><button class="go" data-lb="enext">${LV2.step + 1 < Q.length ? 'Question suivante →' : 'Voir le résultat'}<\/button><\/div>` : ''}<\/div>`;
     }
     function startExam(id) { const m = MODS.find(x => x.id === id); const all = shuf(m.lec.flatMap(l => bank(l))); LV2 = { m: id, l: null, exam: id, step: 0, ans: [], qs: all.slice(0, 6).map(mix) }; renderLessons(); scrollTo({ top: 0 }); }
-    async function saveLesson(id, patch) { lessons[id] = Object.assign(Object.assign(Object.assign({}, (lessons[id] || {})), patch), { at: new Date().toISOString() }); renderAll(); try {
-        await API.call('setLesson', id, JSON.stringify(lessons[id]));
-    }
-    catch (e) {
-        banner('Progression non enregistrée : vérifie ta connexion.');
-    } }
+    async function saveLesson(id, patch) { lessons[id] = Object.assign(Object.assign(Object.assign({}, (lessons[id] || {})), patch), { at: new Date().toISOString() }); renderAll(); send('setLesson', id, JSON.stringify(lessons[id])); }
     function renderSuivi() {
         const s = stats();
         $('#sk').innerHTML = [[s.n, 'appels'], [s.joint, 'joints'], [s.oui, 'intéressés'], [s.cmd, 'précommandes'], [s.kg + ' kg', 'promis'], [calls.filter(c => c.at.slice(0, 10) === today()).length, "aujourd'hui"]].map(([b, t]) => `<div class="k"><b>${esc(b)}<\/b><span>${t}<\/span><\/div>`).join('');
@@ -1412,6 +1414,12 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         $('#dc').innerHTML = `<div class="dh"><button class="x" id="cx" aria-label="Fermer">✕<\/button><div class="meta">${pr.i} ${esc(pr.n)}<\/div><h2>${esc(p.nom)}<\/h2><div class="meta">${esc(p.act)} · ${esc(p.ville)}<\/div><\/div>
  <div class="db">
   <div class="tel"><a class="callbtn" href="tel:${esc(num)}">📞 ${esc(p.tel)}<\/a><button class="btn" id="cp">Copier le numéro<\/button>${p.mail ? '<span class="tag" style="background:var(--blue)">A déjà reçu notre email : « Je vous appelle suite à notre email »<\/span>' : ''}<\/div>
+  <div class="bloc"><b>📝 Bloc-notes<\/b><small>Remplis pendant l’appel : c’est gardé même si tu quittes l’app pour téléphoner.<\/small>
+   <label>Prénom du gérant<input id="fc" value="${esc(form.contact)}" autocomplete="off" placeholder="ex : Karim"><\/label>
+   <div class="f2"><label>Il vend combien par mois ?<input id="fv" autocomplete="off" placeholder="ex : 200 kg"><\/label><label>Il paie combien aujourd’hui ?<input id="fp" autocomplete="off" placeholder="ex : 5 €/kg"><\/label><\/div>
+   <label>Son fournisseur actuel<input id="ff" autocomplete="off" placeholder="ex : grossiste à Rungis"><\/label>
+   <label>Notes libres<textarea id="fn" rows="3" placeholder="Ce qu’il a dit, ses questions, quand il est dispo…"><\/textarea><\/label>
+  <\/div>
   ${h.length ? `<div class="hist"><b>Déjà appelé ${h.length} fois<\/b>${h.map(c => { var _a; return `<div>${esc(frTime(c.at))} · <b>${esc(((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.n) || c.res)}<\/b>${c.contact ? ' · ' + esc(c.contact) : ''}${c.note ? ' · ' + esc(c.note) : ''}<\/div>`; }).join('')}<\/div>` : ''}
   ${ctxHTML(p.p)}<details><summary class="btn" style="display:inline-block">📜 Voir le script ${esc(pr.n)}<\/summary>${scriptHTML(p.p, p)}<\/details>
   <h3>Comment ça s’est passé ?<\/h3>
@@ -1419,18 +1427,34 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
   <div id="more2" style="display:none;gap:12px" >
    <div><b>Intérêt<\/b><div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button data-s="${i}" aria-label="${i} étoile(s)">★<\/button>`).join('')}<\/div><\/div>
    <div class="f">
-    <label>Prénom du décideur<input id="fc" value="${esc(form.contact)}" autocomplete="off"><\/label>
     <label>Email<input id="fe" type="email" value="${esc(form.email)}" autocomplete="off"><\/label>
     <label id="lkg">Kilos (ou quantité) à peu près<input id="fk" inputmode="decimal" value="${esc(form.kg)}"><\/label>
     <label>Rappeler le<input id="fr" type="date"><\/label>
    <\/div>
   <\/div>
-  <label>Note (ce qu’il a dit, ses questions…)<textarea id="fn" rows="3"><\/textarea><\/label>
   <div class="savebar"><button class="save" id="sv" disabled>Choisis un résultat<\/button><\/div>
  <\/div>`;
         $('#dlg').showModal();
+        try {
+            localStorage.setItem('ls-open', id);
+        }
+        catch (e) { }
+        const dr = LS.get('draft-' + id, null);
+        if (dr) {
+            ['fc', 'fv', 'fp', 'ff', 'fn'].forEach(k => { if (dr[k] != null && $('#' + k))
+                $('#' + k).value = dr[k]; });
+            form.contact = $('#fc').value;
+        }
         paintForm();
     }
+    function draftSave() { if (!cur)
+        return; const d = {}; ['fc', 'fv', 'fp', 'ff', 'fn'].forEach(k => { const el = $('#' + k); if (el)
+        d[k] = el.value; }); LS.set('draft-' + cur.id, d); }
+    function reopen() { let id = null; try {
+        id = localStorage.getItem('ls-open');
+    }
+    catch (e) { } if (id && byId[id] && !$('#dlg').open)
+        openCall(id); }
     function paintForm() {
         document.querySelectorAll('#rb button').forEach(b => b.classList.toggle('on', b.dataset.r === form.res));
         const show = ['rap', 'oui', 'cmd', 'non'].includes(form.res);
@@ -1452,13 +1476,18 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         if (!p || !form.res)
             return;
         const rap = form.res === 'rap' && !form.rappel ? addDays(today(), 2) : form.rappel;
-        const c = { pid: p.id, nom: p.nom, tel: p.tel, p: p.p, ville: p.ville, res: form.res, interet: +form.interet || 0, kg: form.kg ? String(form.kg).trim() : '', contact: form.contact.trim(), email: form.email.trim(), note: $('#fn').value.trim(), rappel: rap || '', at: new Date().toISOString(), par: prof.pseudo || '' };
+        const c = { pid: p.id, nom: p.nom, tel: p.tel, p: p.p, ville: p.ville, res: form.res, interet: +form.interet || 0, kg: form.kg ? String(form.kg).trim() : '', contact: form.contact.trim(), email: form.email.trim(), note: [$('#fv').value.trim() ? 'Vend : ' + $('#fv').value.trim() + '/mois' : '', $('#fp').value.trim() ? 'Paie : ' + $('#fp').value.trim() : '', $('#ff').value.trim() ? 'Fournisseur : ' + $('#ff').value.trim() : '', $('#fn').value.trim()].filter(Boolean).join(' · '), rappel: rap || '', at: new Date().toISOString(), par: prof.pseudo || '' };
         c.xp = xpOf(c);
         $('#sv').disabled = true;
         $('#sv').textContent = 'Enregistrement…';
         try {
-            await API.call('addCall', JSON.stringify(c));
             calls.push(c);
+            await send('addCall', JSON.stringify(c));
+            try {
+                localStorage.removeItem('ls-draft-' + p.id);
+                localStorage.removeItem('ls-open');
+            }
+            catch (e) { }
             renderAll();
             $('#dlg').close();
             toast(`+${c.xp} XP`, RES[c.res].n + ' · ' + p.nom);
@@ -1540,6 +1569,10 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         }
         if (t.id === 'cx') {
             $('#dlg').close();
+            try {
+                localStorage.removeItem('ls-open');
+            }
+            catch (e) { }
             return;
         }
         if (t.id === 'cp') {
@@ -1666,10 +1699,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             if (n) {
                 prof.pseudo = n;
                 renderHead();
-                try {
-                    await API.call('setProf', JSON.stringify({ pseudo: n }));
-                }
-                catch (_d) { }
+                send('setProf', JSON.stringify({ pseudo: n }));
             }
             return;
         }
@@ -1680,7 +1710,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                 await navigator.clipboard.writeText(lines.join('\n'));
                 $('#csvok').textContent = 'Copié ✓ colle-le dans un tableur';
             }
-            catch (_e) {
+            catch (_d) {
                 $('#csvok').textContent = 'Copie refusée par le navigateur';
             }
             return;
@@ -1700,6 +1730,8 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             form.rappel = t.value;
         if (['fc', 'fe', 'fk'].includes(t.id))
             paintForm();
+        if (['fc', 'fv', 'fp', 'ff', 'fn'].includes(t.id))
+            draftSave();
         if (t.id === 'q') {
             q = t.value.trim().toLowerCase();
             shown = 12;
@@ -1726,20 +1758,83 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     }
     catch (e) { }
     const WEB = !LIVE && EXEC.indexOf('http') === 0 && !!KEY;
+    function jsonp(fn, args) {
+        return new Promise((res, rej) => {
+            const cb = 'ls_cb' + Date.now() + Math.floor(Math.random() * 1000);
+            const s = document.createElement('script');
+            const t = setTimeout(() => { clean(); rej(new Error('délai dépassé')); }, 25000);
+            function clean() { clearTimeout(t); try {
+                delete window[cb];
+            }
+            catch (e) {
+                window[cb] = undefined;
+            } if (s.parentNode)
+                s.parentNode.removeChild(s); }
+            window[cb] = d => { clean(); if (d && d.ok)
+                res(d.r);
+            else
+                rej(new Error(d && d.err || 'erreur serveur')); };
+            s.onerror = () => { clean(); rej(new Error('script injoignable')); };
+            s.src = EXEC + '?api=' + fn + '&k=' + encodeURIComponent(KEY) + '&cb=' + cb + '&a=' + encodeURIComponent(JSON.stringify(args));
+            document.head.appendChild(s);
+        });
+    }
+    function post(fn, args) { return fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: KEY, fn: fn, args: args }) }).then(r => r.json()).then(d => { if (!d.ok)
+        throw new Error(d.err); return d.r; }); }
     const API = { call(fn) {
             const args = [].slice.call(arguments, 1);
             if (LIVE)
                 return new Promise((res, rej) => { const r = google.script.run.withSuccessHandler(res).withFailureHandler(rej); r[fn].apply(r, args); });
             if (WEB)
-                return fetch(EXEC, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k: KEY, fn: fn, args: args }) }).then(r => r.json()).then(d => { if (!d.ok)
-                    throw new Error(d.err); return d.r; });
+                return post(fn, args).catch(e1 => fn === 'getData' ? jsonp(fn, args).catch(() => post(fn, args)) : post(fn, args));
             return Promise.resolve(fn === 'getData' ? JSON.stringify({ calls: [], lessons: {}, prof: null }) : 'ok');
         } };
+    /* copie locale + file d'attente : rien n'est perdu même sans réseau */
+    const LS = { get(k, d) { try {
+            const v = localStorage.getItem('ls-' + k);
+            return v ? JSON.parse(v) : d;
+        }
+        catch (e) {
+            return d;
+        } }, set(k, v) { try {
+            localStorage.setItem('ls-' + k, JSON.stringify(v));
+        }
+        catch (e) { } } };
+    let pending = LS.get('pending', []);
+    function keepLocal() { LS.set('data', { calls: calls, lessons: lessons, prof: prof }); }
+    function saveState() { const n = pending.length; const el = $('#svst'); if (el) {
+        el.textContent = n ? `⏳ ${n} en attente d’envoi` : '✅ Sauvegardé';
+        el.className = 'svst' + (n ? ' wait' : '');
+    } }
+    let flushing = false;
+    async function flush() { if (flushing || !WEB && !LIVE)
+        return; flushing = true; try {
+        while (pending.length) {
+            const op = pending[0];
+            await API.call.apply(null, [op.fn].concat(op.args));
+            pending.shift();
+            LS.set('pending', pending);
+            saveState();
+        }
+    }
+    catch (e) { }
+    finally {
+        flushing = false;
+        saveState();
+    } }
+    function send(fn) { const args = [].slice.call(arguments, 1); pending.push({ fn: fn, args: args }); LS.set('pending', pending); keepLocal(); saveState(); flush(); return Promise.resolve('ok'); }
+    setInterval(flush, 30000);
+    setTimeout(() => { saveState(); const d = $('#dlg'); if (d)
+        d.addEventListener('close', () => { try {
+            localStorage.removeItem('ls-open');
+        }
+        catch (e) { } }); }, 0);
+    addEventListener('online', flush);
     /* barre du bas : sortie de l'en-tête sur téléphone (bug d'affichage Safari/Android) */
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797184608';
+    const BUILD = '1797267240';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
@@ -1774,16 +1869,61 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     renderScripts();
     renderAll();
     banner('Chargement de tes données…');
-    API.call('getData').then(s => { const d = JSON.parse(s); {
-        const P = Array.isArray(d.pros) ? d.pros : (d.pros && d.pros.pros) || [];
-        FOURN = (d.pros && d.pros.fourn) || [];
-        if (P.length) {
-            PROS = P;
+    {
+        const L = LS.get('data', null);
+        if (L) {
+            calls = L.calls || [];
+            lessons = L.lessons || {};
+            if (L.prof && L.prof.pseudo)
+                prof = L.prof;
+            renderAll();
         }
-    } if (PROS.length) {
-        byId = Object.fromEntries(PROS.map(p => [p.id, p]));
-    } calls = d.calls || []; lessons = d.lessons || {}; if (d.prof && d.prof.pseudo)
-        prof = d.prof; banner(LIVE || WEB ? '' : (EXEC.indexOf('http') === 0 ? 'Lien incomplet : demande le bon lien à Tsuna.' : 'Mode essai : rien n\u2019est enregistré.')); renderAll(); ready = true; }).catch(e => { banner('Impossible de charger tes données. Vérifie ta connexion et recharge la page. (' + (e && e.message || e) + ')'); ready = true; });
+    }
+    if (!LIVE && !WEB && EXEC.indexOf('http') === 0) {
+        document.body.innerHTML = '<div style="padding:40px 24px;text-align:center;color:#fff;font:18px sans-serif"><div style="font-size:60px">🔑<\/div><h2>Ouvre l’app avec ton lien<\/h2><p>Le lien doit finir par <b>?k=…<\/b>. Demande-le à Tsuna, puis ouvre-le dans Chrome (pas dans Instagram).<\/p><\/div>';
+    }
+    else {
+        let tries = 0;
+        function load() {
+            API.call('getData').then(s => {
+                const d = JSON.parse(s);
+                {
+                    const P = Array.isArray(d.pros) ? d.pros : (d.pros && d.pros.pros) || [];
+                    FOURN = (d.pros && d.pros.fourn) || [];
+                    if (P.length) {
+                        PROS = P;
+                    }
+                }
+                if (PROS.length) {
+                    byId = Object.fromEntries(PROS.map(p => [p.id, p]));
+                }
+                const sv = d.calls || [], seen = {};
+                sv.forEach(c => seen[c.pid + '|' + c.at] = 1);
+                const mine = pending.filter(o => o.fn === 'addCall').map(o => JSON.parse(o.args[0])).filter(c => !seen[c.pid + '|' + c.at]);
+                calls = sv.concat(mine);
+                const lw = d.lessons || {};
+                pending.filter(o => o.fn === 'setLesson').forEach(o => { lw[o.args[0]] = JSON.parse(o.args[1]); });
+                lessons = lw;
+                if (d.prof && d.prof.pseudo)
+                    prof = d.prof;
+                keepLocal();
+                banner(LIVE || WEB ? '' : 'Mode essai : rien n\u2019est enregistré.');
+                renderAll();
+                ready = true;
+                flush();
+                reopen();
+            }).catch(e => {
+                if (++tries < 3) {
+                    setTimeout(load, 2000 * tries);
+                    return;
+                }
+                banner('Connexion difficile : tes données affichées sont celles gardées sur ton téléphone. Elles seront envoyées dès que ça passe. (' + (e && e.message || e) + ')');
+                ready = true;
+                reopen();
+            });
+        }
+        load();
+    }
 }
 
 </script>
