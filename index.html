@@ -325,6 +325,13 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
 .bloc label{display:grid;gap:4px;font-size:13px;font-weight:700}
 .bloc input,.bloc textarea{width:100%;box-sizing:border-box;font-size:16px}
 .svst{display:inline-block;margin-top:4px;font-size:11px;color:#2fd27a;font-weight:800}.svst.wait{color:var(--gold)}
+
+.bossq{margin:0 0 14px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#3b1f12,#2a1640);box-shadow:inset 0 0 0 2px #ffc23d,0 0 24px #ffc23d33}
+.bossq>b{display:block;color:var(--gold);font:800 18px "Baloo 2",sans-serif}.bossq>small{display:block;color:#ffd98a;font-size:12px;margin-bottom:6px}
+.bossq .qrow{margin-top:8px}
+.bqed{padding:14px;border-radius:16px;background:#1c1740}.bqr{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:8px;align-items:end;margin:8px 0}
+.bqr select,.bqr input{width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid #ffffff33;background:#0f0c22;color:#fff;padding:6px 8px;font:inherit}
+.bqr label{display:grid;gap:4px;font-size:12px;font-weight:700}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -355,6 +362,7 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
  <section data-v="jour">
   <div class="inst" id="inst"><div><b>📲 Mets l'app en plein écran</b><span id="insttxt">Dans Chrome : touche ⋮ en haut à droite, puis « Ajouter à l'écran d'accueil » (ou « Installer l'application »).</span></div><button class="btn" id="instgo" style="display:none">Installer</button><button class="x" id="instx" aria-label="Fermer">✕</button></div>
   <div id="next"></div>
+  <div id="bossj"></div>
   <div id="coach"></div>
   <div class="row">
    <div class="row" id="pf"></div>
@@ -386,6 +394,7 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
 
  <section data-v="progres">
   <div id="rank"></div>
+  <div id="bossp"></div>
   <h2 class="sec">⚔️ Épreuve du prochain rang</h2><p class="hint">Les XP ne suffisent pas : pour changer de rang, il faut prouver sur le terrain. Tant que l’épreuve n’est pas réussie, tu restes bloqué au dernier niveau du rang.</p>
   <div id="gate"></div>
   <h2 class="sec">☀️ Quêtes du jour</h2><p class="hint">Remises à zéro chaque jour à minuit.</p>
@@ -411,6 +420,8 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
  </section>
 
  <section data-v="suivi">
+  <h2 class="sec">👑 Quêtes du boss pour ton pote</h2>
+  <div id="bqe"></div>
   <div class="kpis" id="sk"></div>
   <h2 class="sec">🔥 Intéressés et précommandes</h2>
   <div class="scroll"><table class="stack" id="tint"></table></div>
@@ -926,6 +937,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         $('#objs').innerHTML = OBJ.map(([a, b]) => `<div><b>${esc(a)}<\/b>${esc(b)}<\/div>`).join('');
     }
     function renderJour() {
+        $('#bossj').innerHTML = bossHTML(true);
         $('#coach').innerHTML = `<div class="coach"><b>🧑‍🏫 Le coach<\/b>${coach().map(([i, t]) => `<p><span>${i}<\/span>${esc(t)}<\/p>`).join('')}<\/div>`;
         const all = PROS.filter(match).map(p => [p, status(p)]);
         const t = today();
@@ -1064,7 +1076,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             if (v.mission)
                 x += 15;
         }
-    } return x + questXP() + streakXP() + exploits().filter(e => e.ok).length * 150; }
+    } return x + questXP() + streakXP() + bossXP() + exploits().filter(e => e.ok).length * 150; }
     function rawLevel(x) { let i = 0; while (i + 1 < LV.length && x >= LV[i + 1][0])
         i++; return i; }
     function level(x) { const r = rawLevel(x); for (const g of GATES) {
@@ -1192,7 +1204,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         { id: 'boss', lv: 20, r: 'l', i: '🐉', t: 'Le mode boss : la relance du gagnant', x: 'Les meilleurs clients sont ceux qui ont déjà dit oui. Avant le Ramadan, rappelle chaque client qui a commandé : « Tout se passe bien ? Vous voulez compléter ? »', ex: '« Bonjour Karim, c’est pour vérifier que tout va bien pour vos 50 kilos. Le Ramadan approche : vous voulez qu’on en ajoute 20 ? »', defi: 'Rappelle tous tes clients précommande avant le 15 janvier.' }
     ];
     let prevG = null, ready = false;
-    function gState() { const x = totalXP(), s = stats(), bd = byDay()[today()] || []; return { lv: level(x), q: QD.concat([bonusOf(today())]).filter(q => q.v(bd, today()) >= q.goal).map(q => q.id).concat(dayDone(bd, today()) ? ['chest'] : []), b: BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).map(b => b[1]).concat(exploits().filter(e => e.ok).map(e => '💥 Exploit : ' + e.t)) }; }
+    function gState() { const x = totalXP(), s = stats(), bd = byDay()[today()] || []; return { lv: level(x), q: bqFor(weekStart(today())).filter(q => BQT[q.type] && BQT[q.type][2](weekCalls(weekStart(today()))) >= +q.goal).map(q => 'bq-' + q.type).concat(QD.concat([bonusOf(today())]).filter(q => q.v(bd, today()) >= q.goal).map(q => q.id)).concat(dayDone(bd, today()) ? ['chest'] : []), b: BADGES.filter(b => { const [v, g] = b[4](s); return v >= g; }).map(b => b[1]).concat(exploits().filter(e => e.ok).map(e => '💥 Exploit : ' + e.t)) }; }
     function celebrate() {
         const g = gState();
         if (ready && prevG) {
@@ -1203,6 +1215,15 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
                     setTimeout(() => toast('🗝️ Technique débloquée !', t.t), 2900);
             }
             else {
+                {
+                    const nb2 = g.q.find(x => x.startsWith('bq-') && !prevG.q.includes(x));
+                    if (nb2) {
+                        const q = bqFor(weekStart(today())).find(q => 'bq-' + q.type === nb2);
+                        setTimeout(() => { toast(`👑 Quête du boss réussie ! +${q ? q.xp : 0} XP`, 'Tsuna va être fier.'); confetti(200); sfx('lvl'); }, 1400);
+                        prevG = g;
+                        return;
+                    }
+                }
                 if (g.q.includes('chest') && !prevG.q.includes('chest')) {
                     setTimeout(() => { toast('🎁 Coffre du jour ouvert ! +100 XP', 'Toutes les quêtes du jour sont faites.'); confetti(160); sfx('lvl'); }, 1400);
                     prevG = g;
@@ -1250,6 +1271,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
         const bd = byDay()[today()] || [], ws = weekStart(today()), wc = calls.filter(c => weekStart(c.at.slice(0, 10)) === ws);
         const st = streak();
         $('#rank').innerHTML = `<div class="rk" style="--t:${tr[2]}"><div class="rkb">${i + 1}<\/div><div><small>Rang ${esc(tr[1])}<\/small><h2>${esc(LV[i][1])}<\/h2><div class="xpbar"><i style="width:${hi ? Math.round((x - lo) / (hi - lo) * 100) : 100}%"><\/i><\/div><small>${x} XP${hi ? (x >= hi ? ' · ⚔️ épreuve à réussir' : ` · niveau ${i + 2} à ${hi} XP`) : ''}<\/small><\/div><div class="flame"><b>🔥 ${st}<\/b><small>jour${st > 1 ? 's' : ''} de suite${st >= 2 ? ` · +${10 * Math.min(st, 5)} XP/jour` : ''}<\/small><\/div><\/div>`;
+        $('#bossp').innerHTML = bossHTML(false);
         {
             const g = GATES.find(g => g.lv > i);
             $('#gate').innerHTML = g ? `<div class="gate" style="--g:${g.c}"><h3>Épreuve : ${esc(g.n)} (niveau ${g.lv + 1})<\/h3><p>${esc(g.p)}<\/p>${g.req().map(([ic, t, v, goal]) => `<div class="gr${v >= goal ? ' ok' : ''}"><span>${v >= goal ? '✅' : ic}<\/span><span><b>${esc(t)}<\/b><span class="mbar"><i style="width:${Math.min(100, v / goal * 100)}%"><\/i><\/span><\/span><small>${Math.min(v, goal).toLocaleString('fr-FR')} / ${goal.toLocaleString('fr-FR')}<\/small><\/div>`).join('')}<\/div>` : `<div class="gate" style="--g:#ff5fa2"><h3>👑 Boss final<\/h3><p>Toutes les épreuves sont réussies. Tu es op : à toi de penser la suite avec Tsuna.<\/p><\/div>`;
@@ -1388,7 +1410,31 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     }
     function startExam(id) { const m = MODS.find(x => x.id === id); const all = shuf(m.lec.flatMap(l => bank(l))); LV2 = { m: id, l: null, exam: id, step: 0, ans: [], qs: all.slice(0, 6).map(mix) }; renderLessons(); scrollTo({ top: 0 }); }
     async function saveLesson(id, patch) { lessons[id] = Object.assign(Object.assign(Object.assign({}, (lessons[id] || {})), patch), { at: new Date().toISOString() }); renderAll(); send('setLesson', id, JSON.stringify(lessons[id])); }
+    /* ---------- quêtes du boss (fixées par Tsuna, par semaine) ---------- */
+    const BQT = { appels: ['📞', 'appels', cs => cs.length], joints: ['🗣️', 'personnes jointes', cs => cs.filter(JOINT).length], interesses: ['🔥', 'intéressés', cs => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length], precos: ['📦', 'précommande(s)', cs => cs.filter(c => c.res === 'cmd').length], kg: ['⚖️', 'kg précommandés', cs => cs.filter(c => c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0)] };
+    function bqFor(w) { const ks = Object.keys(lessons).filter(k => k.startsWith('bq-') && k.slice(3) <= w).sort(); return ks.length ? (lessons[ks[ks.length - 1]].list || []) : []; }
+    const weekCalls = w => calls.filter(c => weekStart(c.at.slice(0, 10)) === w);
+    function bossXP() { const ks = Object.keys(lessons).filter(k => k.startsWith('bq-')).sort(); if (!ks.length)
+        return 0; let x = 0; const ws = new Set(calls.map(c => weekStart(c.at.slice(0, 10)))); ws.forEach(w => { if (w < ks[0].slice(3))
+        return; const cs = weekCalls(w); bqFor(w).forEach(q => { const T = BQT[q.type]; if (T && T[2](cs) >= +q.goal)
+        x += +q.xp || 0; }); }); return x; }
+    function bossHTML(compact) {
+        const w = weekStart(today()), L = bqFor(w);
+        if (!L.length)
+            return '';
+        const cs = weekCalls(w);
+        const end = addDays(w, 6), left = Math.max(0, Math.round((new Date(end + 'T23:59:59') - new Date()) / 86400000));
+        return `<div class="bossq"><b>👑 Quêtes du boss · cette semaine<\/b><small>Fixées par Tsuna · ${left ? `encore ${left} jour${left > 1 ? 's' : ''}` : 'dernier jour !'}<\/small>${L.map(q => { const T = BQT[q.type] || ['❓', q.type, () => 0], v = T[2](cs), g = +q.goal || 1, ok = v >= g; return `<div class="qrow${ok ? ' ok' : ''}"><span class="qi">${ok ? '✅' : T[0]}<\/span><span><b>${g.toLocaleString('fr-FR')} ${esc(T[1])}<\/b><span class="mbar"><i style="width:${Math.min(100, v / g * 100)}%"><\/i><\/span><small>${Math.min(v, g).toLocaleString('fr-FR')} / ${g.toLocaleString('fr-FR')}${!ok && q.type === 'appels' && left ? ` · ${Math.ceil((g - v) / Math.max(1, left))} par jour` : ''}<\/small><\/span><span class="qx">+${(+q.xp || 0).toLocaleString('fr-FR')}<\/span><\/div>`; }).join('')}<\/div>`;
+    }
+    let bqEdit = null;
+    function bqEditor() {
+        const w = weekStart(today());
+        if (!bqEdit)
+            bqEdit = JSON.parse(JSON.stringify(bqFor(w)));
+        return `<div class="bqed"><p class="hint">Semaine du ${frDate(w)}. Les quêtes restent les mêmes les semaines suivantes tant que tu ne les changes pas. Elles comptent tous les appels, rappels compris.<\/p>${bqEdit.map((q, i) => `<div class="bqr"><select data-bq="${i}" data-f="type">${Object.entries(BQT).map(([k, t]) => `<option value="${k}"${q.type === k ? ' selected' : ''}>${t[0]} ${t[1]}<\/option>`).join('')}<\/select><label>Objectif<input data-bq="${i}" data-f="goal" inputmode="numeric" value="${esc(q.goal)}"><\/label><label>XP<input data-bq="${i}" data-f="xp" inputmode="numeric" value="${esc(q.xp)}"><\/label><button class="btn" data-bqdel="${i}">✕<\/button><\/div>`).join('')}<div class="row"><button class="btn" id="bqadd">+ Ajouter une quête<\/button><button class="save" id="bqsave">Enregistrer pour cette semaine<\/button><\/div><\/div>`;
+    }
     function renderSuivi() {
+        $('#bqe').innerHTML = bqEditor();
         const s = stats();
         $('#sk').innerHTML = [[s.n, 'appels'], [s.joint, 'joints'], [s.oui, 'intéressés'], [s.cmd, 'précommandes'], [s.kg + ' kg', 'promis'], [calls.filter(c => c.at.slice(0, 10) === today()).length, "aujourd'hui"]].map(([b, t]) => `<div class="k"><b>${esc(b)}<\/b><span>${t}<\/span><\/div>`).join('');
         const last = {};
@@ -1694,6 +1740,25 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             await saveLesson('tech-' + id, { ok: true, n: n });
             return;
         }
+        if (t.id === 'bqadd') {
+            bqEdit.push({ type: 'appels', goal: 100, xp: 500 });
+            $('#bqe').innerHTML = bqEditor();
+            return;
+        }
+        const bd2 = t.closest('[data-bqdel]');
+        if (bd2) {
+            bqEdit.splice(+bd2.dataset.bqdel, 1);
+            $('#bqe').innerHTML = bqEditor();
+            return;
+        }
+        if (t.id === 'bqsave') {
+            const w = weekStart(today());
+            const list = bqEdit.filter(q => +q.goal > 0).map(q => ({ type: q.type, goal: +q.goal, xp: +q.xp || 0 }));
+            await saveLesson('bq-' + w, { list: list });
+            bqEdit = null;
+            toast('👑 Quêtes enregistrées', 'Ton pote les voit dès maintenant.');
+            return;
+        }
         if (t.id === 'pseudo') {
             const n = await ask();
             if (n) {
@@ -1716,8 +1781,23 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             return;
         }
     });
-    document.addEventListener('input', e => {
+    document.addEventListener('input', onInp);
+    document.addEventListener('change', onInp);
+    function onInp(e) {
         const t = e.target;
+        if (t.dataset && t.dataset.bq != null && bqEdit) {
+            const q2 = bqEdit[+t.dataset.bq];
+            q2[t.dataset.f] = t.dataset.f === 'type' ? t.value : t.value.replace(/[^\d]/g, '');
+            return;
+        }
+        if (t.id === 'q') {
+            if (e.type === 'input') {
+                q = t.value.trim().toLowerCase();
+                shown = 12;
+                renderJour();
+            }
+            return;
+        }
         if (!form)
             return;
         if (t.id === 'fc')
@@ -1732,12 +1812,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             paintForm();
         if (['fc', 'fv', 'fp', 'ff', 'fn'].includes(t.id))
             draftSave();
-        if (t.id === 'q') {
-            q = t.value.trim().toLowerCase();
-            shown = 12;
-            renderJour();
-        }
-    });
+    }
     function ask() { return new Promise(res => { $('#dc').innerHTML = `<div class="dh"><h2>Ton pseudo<\/h2><\/div><div class="db"><label>Comment on t’appelle ?<input id="pn" maxlength="24" value="${esc(prof.pseudo || '')}"><\/label><div class="row"><button class="save" id="pok" style="flex:1">OK<\/button><button class="btn" id="pno">Annuler<\/button><\/div><\/div>`; const d = $('#dlg'); d.showModal(); $('#pn').focus(); $('#pok').onclick = () => { const v = $('#pn').value.trim(); d.close(); res(v); }; $('#pno').onclick = () => { d.close(); res(''); }; }); }
     /* ---------- données (Google Sheet via Apps Script) ---------- */
     const LIVE = typeof google !== 'undefined' && google.script && google.script.run;
@@ -1834,7 +1909,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797267767';
+    const BUILD = '1797270502';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
