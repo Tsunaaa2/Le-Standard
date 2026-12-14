@@ -372,7 +372,7 @@ K.produit = function(pid){
         return; }
       const mp = t.closest("[data-pfmap]"); if (mp){ K.prod = ico(mp.dataset.pfmap); K.pf = null; el.hidden = true; if (location.hash === "#carte") render(); else location.hash = "carte"; return; }
       const cl = t.closest("[data-pfcli]"); if (cl){ editClient(C(cl.dataset.pfcli)); return; }
-      const pr = t.closest("[data-pfprod]"); if (pr){ editProduit(P(pr.dataset.pfprod)); return; }
+      const pr = t.closest("[data-pfprod]"); if (pr){ K.pf = null; el.hidden = true; el.innerHTML = ""; K.ppEdit = "hero"; K.ppEditPid = pr.dataset.pfprod; location.hash = "produit/" + encodeURIComponent(pr.dataset.pfprod); return; }
     });
     el.addEventListener("change", async e => {
       const i = e.target;
@@ -434,18 +434,18 @@ K.suiviHTML = function(){
     const l = SV.vue === "atraiter" ? atr : rq.filter(okP);
     corps = l.length ? `<div class="sv-list">${l.map(r => { const c = CAT[r.cat] || CAT.AUTRE; const fid = r.x && r.x.t === "f" && /DEVIS|AUTRE|INTERESSE/.test(r.cat) && r.cat !== "PAS_INTERESSE" ? r.x.o.id : "";
       return `<div class="sv-r" style="--k:${c[1]}"><svg viewBox="0 0 40 40"><use href="#cs-${r.prod}"/></svg>
-        <div><div class="who">${esc(r.x ? r.x.o.nom : r.entreprise)}</div>
+        <div><div class="who lnk" data-svconv="${esc(r.email)}">${esc(r.x ? r.x.o.nom : r.entreprise)} 💬</div>
           <div class="meta"><span class="sv-cat" style="--k:${c[1]}">${c[0]}</span>${r.qui === "f" ? "Fournisseur" : "Client"} · ${esc(nomP(r.prod))} · ${esc(hFR(r.t))}</div>
           <div class="txt">${esc(r.resume || r.message.slice(0, 260))}</div>
           ${r.infos ? `<div class="px"><b>Prix et conditions :</b> ${esc(r.infos)}</div>` : ""}
           <div class="meta">${esc(r.etat)}</div>
           ${r.message ? `<details><summary>Lire son message</summary>${esc(r.message)}</details>` : ""}${liensHTML(r)}</div>
-        <div class="acts">${aTraiter(r) ? `<button class="btn small primary" type="button" data-svrep="${r.ri}">Répondre</button><button class="btn small" type="button" data-svfait="${r.ri}">J'ai déjà répondu</button>` : /à envoyer/i.test(r.envoi) ? `<span class="pill sky">Part dans 5 min max</span>` : /envoy/i.test(r.envoi) ? `<span class="pill good">Réponse ${esc(r.envoi)}</span>` : /tu as répondu|réponse envoyée/i.test(r.etat) ? `<span class="pill good">Réponse faite</span>` : ""}${/^https:\/\//.test(r.lien) ? `<a class="btn small" href="${esc(r.lien)}" target="_blank" rel="noopener">Ouvrir dans Gmail ↗</a>` : ""}${fid ? `<button class="btn small gold" type="button" data-svprix="${esc(fid)}">Saisir ses prix</button>` : ""}${r.x ? `<button class="btn small" type="button" data-svfiche="${r.x.t}:${esc(r.x.o.id)}">Fiche</button>` : ""}</div></div>`; }).join("")}</div>`
+        <div class="acts"><button class="btn small" type="button" data-svconv="${esc(r.email)}">💬 Conversation</button>${aTraiter(r) ? `<button class="btn small primary" type="button" data-svrep="${r.ri}">Répondre</button><button class="btn small" type="button" data-svfait="${r.ri}">J'ai déjà répondu</button>` : /à envoyer/i.test(r.envoi) ? `<span class="pill sky">Part dans 5 min max</span>` : /envoy/i.test(r.envoi) ? `<span class="pill good">Réponse ${esc(r.envoi)}</span>` : /tu as répondu|réponse envoyée/i.test(r.etat) ? `<span class="pill good">Réponse faite</span>` : ""}${/^https:\/\//.test(r.lien) ? `<a class="btn small" href="${esc(r.lien)}" target="_blank" rel="noopener">Ouvrir dans Gmail ↗</a>` : ""}${fid ? `<button class="btn small gold" type="button" data-svprix="${esc(fid)}">Saisir ses prix</button>` : ""}${r.x ? `<button class="btn small" type="button" data-svfiche="${r.x.t}:${esc(r.x.o.id)}">Fiche</button>` : ""}</div></div>`; }).join("")}</div>`
       : `<div class="empty"><b>${SV.vue === "atraiter" ? "Rien à traiter" : "Pas encore de réponse ici"}</b>${SV.vue === "atraiter" ? "Toutes les réponses ont été traitées." : "Le script lit Gmail toutes les heures et les ajoute ici."}</div>`;
   } else {
     const ordre = ["repondu","sans","relance","envoye","file","stop"];
     const l = mq.filter(okP).filter(m => !SV.etat || m.etape === SV.etat).sort((a, b) => ordre.indexOf(a.etape) - ordre.indexOf(b.etape) || (b.derniere || b.envoye || 0) - (a.derniere || a.envoye || 0));
-    corps = `<div class="sv-tab"><div class="sv-e sv-eh"><span></span><span>Contact</span><span>État</span><span class="c4">Envoyé le</span><span class="c5">Relances</span><span class="c6">Dernière action</span></div>${l.slice(0, SV.lim).map(m => `<div class="sv-e" ${m.x ? `data-svfiche="${m.x.t}:${esc(m.x.o.id)}"` : ""} style="--k:${ETAPE[m.etape][1]}"><svg viewBox="0 0 40 40"><use href="#cs-${m.prod}"/></svg><span><b>${esc(m.x ? m.x.o.nom : m.entreprise || m.email)}</b><small>${m.qui === "f" ? "Fournisseur" : "Client"} · ${esc(m.email)}</small></span><span class="st"><i></i>${ETAPE[m.etape][0]}</span><span class="c4">${m.envoye ? esc(m.envoye.toLocaleDateString("fr-FR", {day:"numeric", month:"short"})) : "–"}</span><span class="c5">${m.relances || "–"}</span><span class="c6">${m.derniere ? esc(m.derniere.toLocaleDateString("fr-FR", {day:"numeric", month:"short"})) : "–"}</span></div>`).join("")}</div>${l.length > SV.lim ? `<div class="more"><button class="btn" type="button" data-svmore>Voir 80 de plus (${l.length - SV.lim} restants)</button></div>` : ""}`;
+    corps = `<div class="sv-tab"><div class="sv-e sv-eh"><span></span><span>Contact</span><span>État</span><span class="c4">Envoyé le</span><span class="c5">Relances</span><span class="c6">Dernière action</span></div>${l.slice(0, SV.lim).map(m => `<div class="sv-e" data-svconv="${esc(m.email)}" style="--k:${ETAPE[m.etape][1]}"><svg viewBox="0 0 40 40"><use href="#cs-${m.prod}"/></svg><span><b>${esc(m.x ? m.x.o.nom : m.entreprise || m.email)}</b><small>${m.qui === "f" ? "Fournisseur" : "Client"} · ${esc(m.email)}</small></span><span class="st"><i></i>${ETAPE[m.etape][0]}</span><span class="c4">${m.envoye ? esc(m.envoye.toLocaleDateString("fr-FR", {day:"numeric", month:"short"})) : "–"}</span><span class="c5">${m.relances || "–"}</span><span class="c6">${m.derniere ? esc(m.derniere.toLocaleDateString("fr-FR", {day:"numeric", month:"short"})) : "–"}</span></div>`).join("")}</div>${l.length > SV.lim ? `<div class="more"><button class="btn" type="button" data-svmore>Voir 80 de plus (${l.length - SV.lim} restants)</button></div>` : ""}`;
   }
   return `<div class="sv">
     <div class="sv-kpis">${k("file")}${k("envoye")}${k("relance")}${k("repondu", taux + " % de réponses")}${k("sans")}${k("stop")}</div>
@@ -469,6 +469,7 @@ K.suiviMount = function(){
     const of = t.closest("[data-svoffre]"); if (of){ const ri = +of.dataset.svoffre; repondre(ri, texteOffre(ri)); return; }
     const cl = t.closest("[data-svcli]"); if (cl){ const [a, b] = cl.dataset.svcli.split(":").map(Number); repondre(a, texteReponseClient(a)); return; }
     const fa = t.closest("[data-svfait]"); if (fa){ dejaRepondu(+fa.dataset.svfait, fa); return; }
+    const cv = t.closest("[data-svconv]"); if (cv){ convo(cv.dataset.svconv); return; }
     const fi = t.closest("[data-svfiche]"); if (fi){ const [k, id] = fi.dataset.svfiche.split(":"); if (k === "f") editFour(S.fournisseurs.find(x => x.id === id)); else editClient(C(id)); return; }
   });
 };
@@ -506,7 +507,7 @@ function brouillonLocal(r){
   const prix = p ? `${fmtE(num(p.prixPro), 2)} HT par ${p.unite || "unité"}` : "";
   return `Bonjour,\n\nMerci pour votre réponse.\n\n${prix ? `Notre prix professionnel est de ${prix}. ` : ""}Nous prenons les commandes en précommande, avec un acompte de 30 % à la commande et le solde à la livraison.\n\nQuelle quantité souhaiteriez-vous ? Je vous prépare votre commande dès votre retour.${sign}`;
 }
-async function proposerClaude(r, ta, btn){
+async function proposerClaude(r, ta, btn, orient){
   const sample = await claude.use("sample"); if (!sample){ toast("La rédaction par Claude n'est pas disponible ici."); return; }
   const o = r.x ? r.x.o : {}, p = P(o.produitId || (r.prod !== "autre" ? r.prod : "")), regl = LIVE.regl || {};
   const infoP = p ? `Produit : ${pnom(p)}. Prix de vente pro : ${num(p.prixPro)} € HT par ${p.unite}. Offres : ${(p.marque?.offres || []).map(x => x.nom + " " + x.prix).join(" ; ")}. Quantité de départ à annoncer aux fournisseurs : ${p.qte1 || "?"}, puis ${p.qte2 || "?"}.` : "";
@@ -523,11 +524,15 @@ ${String(regl["Ton téléphone (signature)"] || "").trim()}
 Son message (${r.x ? r.x.o.nom : r.entreprise}) :
 """${(r.message || r.resume).slice(0, 2500)}"""
 
-Écris uniquement le texte de l'email, sans objet.`;
+Écris uniquement le texte de l'email, sans objet.${orient ? `
+
+Voici le brouillon actuel :
+"""${ta.value.slice(0, 2500)}"""
+Refais-le en suivant cette consigne de Tsuna (elle passe avant tout, sauf les règles ci-dessus) : ${orient}` : ""}`;
   btn.disabled = true; btn.textContent = "Claude écrit…"; ta.readOnly = true;
   try { const res = await sample(consigne, {modelTier:"default", onText: ({text}) => { ta.value = text; }}); ta.value = String(res.text || ta.value).trim(); }
   catch(e){ toast(e?.code === "not_granted" ? "Claude n'est pas autorisé sur cette page." : e?.code === "rate_limited" ? "Trop de demandes, réessaie dans une minute." : "Claude n'a pas pu écrire. Garde le texte proposé ou modifie-le."); }
-  finally { btn.disabled = false; btn.textContent = "✨ Réécrire avec Claude"; ta.readOnly = false; }
+  finally { btn.disabled = false; btn.textContent = btn.dataset.lbl || "✨ Réécrire avec Claude"; ta.readOnly = false; }
 }
 function repondre(ri, preset){
   const r = (LIVE.reponses || []).find(x => x.ri === ri); if (!r) return;
@@ -659,7 +664,22 @@ function calc(p){
   const detHT = num(p.prixDetail) / (1 + num(p.tva) / 100);
   return {lp, ligne, conv, achat, trans, frais, dou, cout, vente, marge, taux, q, fixes, coutTot, ca, benef, tauxTot: ca ? benef / ca : NaN, cible, conseil, detHT, acompte: ca * .3, aPayer: achat * q, besoin: Math.max(0, achat * q + fixes - ca * .3)};
 }
+const BLOCS = {
+  hero: [{k:"nom", label:"Nom du produit"}, {k:"etiquette", label:"Nom court"}, {k:"statut", label:"Où j'en suis", type:"select", options:STATUTS_PROD}, {k:"categorie", label:"Catégorie"}, {k:"unite", label:"Unité de vente", ph:"kg, flacon 15 ml…"}, {k:"pays", path:"origine.pays", label:"Pays d'origine"}, {k:"lieu", path:"origine.lieu", label:"Région"}, {k:"slogan", path:"marque.slogan", label:"Phrase d'accroche", full:true}, {k:"mnom", path:"marque.nom", label:"Nom de la marque"}, {k:"macc", path:"marque.couleurs.accent", label:"Couleur", type:"color"}],
+  infos: [{k:"moq", label:"Minimum de commande", type:"number", suf:""}, {k:"tva", label:"TVA en France", type:"number", suf:"%"}, {k:"qte1", label:"1re quantité à annoncer"}, {k:"qte2", label:"2e quantité à annoncer"}, {k:"resume", label:"Résumé", type:"textarea"}, {k:"acheteurs", label:"Qui achète", type:"textarea"}, {k:"pieges", label:"Pièges", type:"textarea"}, {k:"notes", label:"Mes notes", type:"textarea"}, {k:"sources", label:"Sources des prix", type:"textarea"}]
+};
+const crayon = b => canWrite ? `<button class="pp-pen" type="button" data-ppedit="${b}" aria-label="Modifier" title="Modifier">✏</button>` : "";
+function editBloc(p, b, fields, titre){
+  const fld = f => { const v = getPath(p, f.path || f.k) ?? "", id = "ppe-" + f.k;
+    const ctl = f.type === "select" ? `<select id="${id}" data-pe="${f.path || f.k}">${f.options.map(o => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+      : f.type === "textarea" ? `<textarea id="${id}" data-pe="${f.path || f.k}" rows="3">${esc(v)}</textarea>`
+      : `<input id="${id}" data-pe="${f.path || f.k}" type="${f.type === "number" ? "number" : f.type === "color" ? "color" : "text"}"${f.type === "number" ? ' step="any" inputmode="decimal"' : ""} value="${esc(f.type === "color" && !v ? "#b8932f" : v)}" placeholder="${esc(f.ph || "")}">`;
+    return `<label class="${f.type === "textarea" || f.full ? "full" : ""}" for="${id}"><span>${esc(f.label)}</span>${ctl}</label>`; };
+  return `<section class="pp-sec pp-editing" data-ppbloc="${b}"><h2>✏ ${esc(titre)}</h2><div class="pp-eg">${fields.map(fld).join("")}</div>
+    <div class="pp-acts"><button class="btn primary" type="button" data-ppsave="${b}">Enregistrer</button><button class="btn" type="button" data-ppcancel>Annuler</button></div></section>`;
+}
 K.pageProduit = function(pid){
+  if (K.ppEditPid !== pid){ K.ppEditPid = pid; K.ppEdit = ""; }
   sprite();
   const p = P(pid); if (!p) return `<div class="empty"><b>Produit introuvable</b><a href="#import">Retour aux produits</a></div>`;
   const c = calc(p), u = p.unite || "unité", col = accent(p);
@@ -681,11 +701,11 @@ K.pageProduit = function(pid){
   const coutBase = c.cout; // coût d'une unité de vente
   return `<div class="pp" style="--pc:${esc(col)}">
   <a class="pp-back" href="#import">← Tous les produits</a>
-  <header class="pp-hero">
+  ${K.ppEdit === "hero" ? editBloc(p, "hero", BLOCS.hero, "Le produit") : `<header class="pp-hero">
     <div class="c-art pp-art"><div class="c-halo"></div>${icoUse(pid)}</div>
-    <div class="pp-ht"><div class="c-rang">${esc(p.categorie || "Produit")} · ${esc(p.origine?.pays || "")} · ${esc(p.statut || "À l'étude")}</div><h1>${esc(pnom(p))}</h1><p>${esc(p.marque?.slogan || p.resume || "")}</p></div>
-    <div class="pp-ha"><button class="c-btn gold" type="button" data-pfadd="">+ Prix fournisseur</button><button class="c-btn" type="button" data-ppmap>Carte</button><button class="c-btn" type="button" data-pfprod="${esc(pid)}">Modifier</button></div>
-  </header>
+    <div class="pp-ht"><div class="c-rang">${esc(p.categorie || "Produit")} · ${esc(p.origine?.pays || "")}${p.origine?.lieu ? ", " + esc(p.origine.lieu) : ""} · ${esc(p.statut || "À l'étude")} · vendu au ${esc(p.unite || "—")}</div><h1>${esc(pnom(p))} ${crayon("hero")}</h1><p>${esc(p.marque?.slogan || p.resume || "")}</p></div>
+    <div class="pp-ha"><button class="c-btn gold" type="button" data-pfadd="">+ Prix fournisseur</button><button class="c-btn" type="button" data-ppmap>Carte</button></div>
+  </header>`}
 
   <div class="pp-kpis">
     ${kpi("Meilleur prix d'achat", c.lp[0] ? eur(c.lp[0].v) + "/" + esc(c.lp[0].l.unite || u) : "—", c.lp[0] ? esc(c.lp[0].f.nom) + (c.lp[0].l.conditions ? " · " + esc(c.lp[0].l.conditions) : "") : "aucun devis", "gold")}
@@ -766,6 +786,10 @@ K.pageProduit = function(pid){
     ${reps.length ? `<div class="pp-mails">${reps.map(r => { const k = CAT[r.cat] || CAT.AUTRE; return `<div class="pp-m" style="--k:${k[1]}"><span class="sv-cat" style="--k:${k[1]}">${k[0]}</span><b>${esc(r.x ? r.x.o.nom : r.entreprise)}</b> <small>${r.qui === "f" ? "fournisseur" : "client"} · ${esc(hFR(r.t))}</small><p>${esc(r.resume || r.message.slice(0, 200))}</p>${r.infos ? `<p class="px">${esc(r.infos)}</p>` : ""}<div class="pp-ma">${aTraiter(r) ? `<button class="btn small primary" type="button" data-svrep="${r.ri}">Répondre</button>` : /envoy/i.test(r.envoi) ? `<span class="pill good">Réponse ${esc(r.envoi)}</span>` : ""}${/^https:\/\//.test(r.lien) ? `<a class="btn small" href="${esc(r.lien)}" target="_blank" rel="noopener">Gmail ↗</a>` : ""}</div></div>`; }).join("")}</div>` : `<div class="empty"><b>Aucune réponse pour l'instant</b>Elles arrivent ici dès que le script les lit.</div>`}
   </section>
 
+  ${K.ppEdit === "infos" ? editBloc(p, "infos", BLOCS.infos, "📋 Infos du produit") : `<section class="pp-sec"><h2>📋 Infos du produit ${crayon("infos")}</h2>
+    <div class="pp-info">${BLOCS.infos.map(f => { const v = getPath(p, f.path || f.k); return `<div class="${f.type === "textarea" ? "full" : ""}"><span>${esc(f.label)}</span><b>${v === undefined || v === null || v === "" ? "<em>à remplir</em>" : esc(String(v)) + (f.suf ? " " + esc(f.suf) : "")}</b></div>`; }).join("")}</div>
+  </section>`}
+
   <section class="pp-sec"><h2>📄 Fiche technique</h2>
     <div class="pp-ft ${p.ficheTech ? "ok" : ""}">${p.ficheTech ? `<a class="c-btn gold" href="${esc(p.ficheTech)}" target="_blank" rel="noopener">Ouvrir la fiche technique</a>` : `<b>Pas encore de fiche technique.</b> Le fournisseur la donne : tous les mails de demande de prix la réclament déjà.`}
       <label class="pp-in wide"><span>Lien de la fiche (Google Drive, PDF du fournisseur…)</span><input type="url" value="${esc(p.ficheTech || "")}" data-ppurl="ficheTech" placeholder="https://…"></label>
@@ -794,7 +818,12 @@ K.ppMount = function(pid){
     const st = t.closest(".pp-stars [data-q]"); if (st){ const fid = st.parentElement.dataset.ppq, f = S.fournisseurs.find(x => x.id === fid); if (f && await save("fournisseurs", {...f, qualite: +st.dataset.q})){ f.qualite = +st.dataset.q; render(); } return; }
     const ad = t.closest("[data-pfadd]"); if (ad){ K.produit(pid); K.pf.form = ad.dataset.pfadd; pfRender(); return; }
     if (t.closest("[data-ppmap]")){ K.prod = ico(pid); location.hash = "carte"; return; }
-    const pr = t.closest("[data-pfprod]"); if (pr){ editProduit(p()); return; }
+    const pe = t.closest("[data-ppedit]"); if (pe){ K.ppEdit = pe.dataset.ppedit; render(); setTimeout(() => document.querySelector(".pp-editing input, .pp-editing select, .pp-editing textarea")?.focus(), 30); return; }
+    if (t.closest("[data-ppcancel]")){ K.ppEdit = ""; render(); return; }
+    const sv = t.closest("[data-ppsave]"); if (sv){ const o = p(); if (!o) return; const out = JSON.parse(JSON.stringify(o)); const fields = BLOCS[sv.dataset.ppsave];
+      for (const f of fields){ const x = el.querySelector(`[data-pe="${f.path || f.k}"]`); if (!x) continue; let v = x.value; if (f.type === "number") v = v === "" ? null : num(v); else v = v.trim(); setPath(out, f.path || f.k, v); }
+      if (!String(out.nom || "").trim()){ toast("Le nom ne peut pas être vide"); return; }
+      sv.disabled = true; if (await save("produits", out)){ Object.assign(o, out); K.ppEdit = ""; toast("Enregistré"); render(); } else sv.disabled = false; return; }
     const ff = t.closest("[data-ppf]"); if (ff){ editFour(S.fournisseurs.find(x => x.id === ff.dataset.ppf)); return; }
     const cc = t.closest("[data-ppc]"); if (cc){ editClient(C(cc.dataset.ppc)); return; }
     const df = t.closest("[data-ppdft]"); if (df){ const f = S.fournisseurs.find(x => x.id === df.dataset.ppdft), o = p(); const to = f && emailsOf(f)[0]; if (to){ const txt = `Bonjour,\n\nPour préparer nos commandes de ${pnom(o).toLowerCase()}, pourriez-vous nous envoyer :\n- votre fiche technique ;\n- un certificat d'analyse (COA) d'un lot récent ;\n- vos certificats (bio, ISO, HACCP…) s'il y en a.\n\nMerci d'avance.${signature()}`; copyText(txt); window.open("mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent("Fiche technique - " + pnom(o)) + "&body=" + encodeURIComponent(txt), "_blank"); toast("Mail préparé (texte copié aussi)"); } return; }
@@ -806,4 +835,68 @@ K.ppMount = function(pid){
     if (t.closest("[data-fsave]")){ const o = p(); const formats = lire(); if (await save("produits", {...o, formats})){ o.formats = formats; toast("Formats enregistrés"); render(); } return; }
   });
 };
+
+/* ---------- Conversation façon SMS ---------- */
+const domaineDe = e => { const d = lc(String(e || "").split("@")[1] || ""); return /^(gmail|yahoo|hotmail|outlook|live|icloud|orange|free|sfr|laposte|wanadoo|gmx|aol|proton)\./.test(d) ? "" : d; };
+function convo(email){
+  email = lc(email); const dom = domaineDe(email);
+  const m = (LIVE.contacts || []).find(c => c.email === email) || {email, entreprise: "", relances: 0};
+  const reps = (LIVE.reponses || []).filter(r => lc(r.email) === email || (dom && domaineDe(r.email) === dom) || (m.entreprise && lc(r.entreprise) === lc(m.entreprise))).map(repDe).sort((a, b) => (+a.t || 0) - (+b.t || 0));
+  const x = trouve(email), nom = x ? x.o.nom : (m.entreprise || reps[0]?.entreprise || email);
+  const der = reps[reps.length - 1];
+  const bulles = [];
+  if (m.envoye) bulles.push({moi: true, t: m.envoye, txt: `📤 Premier email${m.objet ? " : « " + m.objet + " »" : ""}`, info: "envoyé"});
+  for (let i = 1; i <= (m.relances || 0); i++) bulles.push({moi: true, t: i === m.relances ? m.derniere : null, txt: `🔁 Relance ${i}`, info: "relance automatique", ordre: (+m.envoye || 0) + i});
+  reps.forEach(r => { bulles.push({moi: false, t: r.t, txt: r.message || r.resume, cat: r.cat, qui: r.email});
+    if (r.k) bulles.push({moi: true, t: null, ordre: (+r.t || 0) + 1, txt: r.k, info: /envoy/i.test(r.envoi) ? r.envoi : "en attente d'envoi (part sous 5 min)"}); });
+  bulles.sort((a, b) => (+(a.t || 0) || a.ordre || 0) - (+(b.t || 0) || b.ordre || 0));
+  const sugg = der ? suggestions(der) : [];
+  let el = document.getElementById("rp");
+  if (!el){ el = document.createElement("div"); el.id = "rp"; document.body.appendChild(el); el.addEventListener("click", e => { if (e.target === el || e.target.closest("[data-rpclose]")){ el.hidden = true; el.innerHTML = ""; } }); }
+  const k = der ? (CAT[der.cat] || CAT.AUTRE) : ["", "#5B7CFA"];
+  el.innerHTML = `<div class="pf-box cv-box" role="dialog" aria-label="Conversation" style="--pc:${k[1]}">
+    <header class="cv-h"><button class="c-x" type="button" data-rpclose aria-label="Fermer">✕</button>
+      <div class="cv-av">${esc(nom.slice(0, 1).toUpperCase())}</div><div><b>${esc(nom)}</b><small>${esc(email)}${x ? " · " + (x.t === "f" ? "fournisseur" : "client") : ""}${der && k[0] ? " · " + esc(k[0]) : ""}</small></div>
+      ${x ? `<button class="btn small" type="button" data-cvfiche="${x.t}:${esc(x.o.id)}">Fiche</button>` : ""}</header>
+    <div class="cv-fil">${bulles.map(b => `<div class="cv-b ${b.moi ? "moi" : "lui"}"><p>${esc(b.txt)}</p><small>${b.t ? esc(hFR(b.t instanceof Date ? b.t : new Date(b.t))) : ""}${b.info ? (b.t ? " · " : "") + esc(b.info) : ""}</small></div>`).join("") || `<p class="cv-vide">Aucun échange pour l'instant.</p>`}</div>
+    ${der ? `<div class="cv-zone">
+      ${sugg.length ? `<div class="cv-sug">${sugg.map((g, i) => `<button type="button" class="cv-chip" data-cvsug="${i}">${esc(g.l)}</button>`).join("")}</div>` : ""}
+      <textarea id="cvT" rows="6" placeholder="Choisis une suggestion ou écris ta réponse…">${esc(sugg[0]?.t || "")}</textarea>
+      <div class="cv-or"><input id="cvO" type="text" placeholder="Orienter la réponse : plus court, propose 20 L, demande l'échantillon payant…"><button class="btn" type="button" id="cvR" data-lbl="↻ Refaire">↻ Refaire</button></div>
+      <div class="cv-go"><span>Rien ne part sans ton clic. Le script l'envoie dans le fil Gmail sous 5 min.</span><button class="btn primary" type="button" id="cvGo">Envoyer</button></div>
+    </div>` : `<p class="cv-vide">Il n'a pas encore répondu : tu pourras lui répondre ici dès qu'il écrit.</p>`}
+  </div>`;
+  el.hidden = false;
+  const fil = el.querySelector(".cv-fil"); fil.scrollTop = fil.scrollHeight;
+  el.querySelector("[data-cvfiche]")?.addEventListener("click", e => { const [t, id] = e.currentTarget.dataset.cvfiche.split(":"); el.hidden = true; el.innerHTML = ""; if (t === "f") editFour(S.fournisseurs.find(o => o.id === id)); else editClient(C(id)); });
+  if (!der) return;
+  const ta = el.querySelector("#cvT"), go = el.querySelector("#cvGo"), rf = el.querySelector("#cvR"), or = el.querySelector("#cvO");
+  el.querySelectorAll("[data-cvsug]").forEach(b => b.onclick = () => { ta.value = sugg[+b.dataset.cvsug].t; el.querySelectorAll(".cv-chip").forEach(c => c.classList.toggle("on", c === b)); ta.focus(); });
+  el.querySelector(".cv-chip")?.classList.add("on");
+  rf.onclick = () => { const o = or.value.trim(); proposerClaude(der, ta, rf, o || "Propose une meilleure version, plus naturelle."); };
+  or.onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); rf.click(); } };
+  go.onclick = async () => {
+    const texte = ta.value.trim(); if (texte.length < 10){ toast("Écris d'abord ta réponse."); return; }
+    if (/\[[^\]]*\]/.test(texte)){ toast("Il reste des [crochets] à remplir."); return; }
+    if (!go.dataset.ok){ go.dataset.ok = 1; go.textContent = "Confirmer l'envoi"; setTimeout(() => { if (go.isConnected){ delete go.dataset.ok; go.textContent = "Envoyer"; } }, 6000); return; }
+    go.disabled = true; go.textContent = "Envoi…";
+    try { await ecrireSheet(`Réponses!K${der.ri}:L${der.ri}`, [[texte, "à envoyer"]]); const r0 = (LIVE.reponses || []).find(r => r.ri === der.ri); if (r0){ r0.k = texte; r0.envoi = "à envoyer"; } toast("C'est validé : le mail part dans 5 minutes maximum"); convo(email); render(); }
+    catch(e){ go.disabled = false; go.textContent = "Envoyer"; toast("Impossible d'écrire dans le Google Sheet. Réessaie."); }
+  };
+}
+function suggestions(r){
+  const out = [], add = (l, f) => { try { const t = f(); if (t && !out.some(o => o.t === t)) out.push({l, t}); } catch(e){} };
+  if (r.qui === "c"){
+    const o = offre(r); if (o && o.marge >= MARGE_MIN) add("💶 Envoyer notre prix", () => texteOffre(r.ri));
+    add("⏳ On prépare l'offre", () => texteReponseClient(r.ri));
+  } else {
+    const cli = demandeClients(r.prod)[0];
+    add("💬 Demander prix et minimum", () => texteDemandeFournisseur(r.ri, cli ? cli.r.ri : 0));
+    add("🧪 Échantillon payant", () => `Bonjour,\n\nMerci pour votre réponse.\n\nAvant une première commande, nous aimerions recevoir un échantillon payant de votre produit, avec sa fiche technique et un certificat d'analyse (COA). Pouvez-vous nous indiquer son prix et les frais d'envoi vers la France ?${signature()}`);
+  }
+  add("✍️ Réponse proposée", () => brouillonLocal(r));
+  add("🙏 Merci, on revient vers vous", () => `Bonjour,\n\nMerci beaucoup pour votre retour. Nous étudions votre message et revenons vers vous très vite.${signature()}`);
+  return out;
+}
+K.convo = convo;
 })();
