@@ -899,4 +899,52 @@ function suggestions(r){
   return out;
 }
 K.convo = convo;
+
+/* ---------- Bloc Priorité : le produit le plus avancé en haut, et ce qu'il faut faire maintenant ---------- */
+const ETAPES_P = ["Demande client", "Prix fournisseur", "Offre envoyée", "Précommande"];
+function avancement(id){
+  const reps = (LIVE.reponses || []).map(repDe).filter(r => r.prod === id);
+  const dem = demandeClients(id), lp = lignesPrix(id);
+  const offres = reps.filter(r => r.qui === "c" && /^envoy/i.test(r.envoi || ""));
+  const pcs = (S.precommandes || []).filter(x => x.produitId === id && x.statut !== "Annulée");
+  const fait = [dem.length > 0, lp.length > 0, offres.length > 0, pcs.length > 0];
+  const niveau = fait.lastIndexOf(true) + 1;
+  const supsM = {}; reps.filter(r => r.qui === "f" && !/STOP|PAS_INT/.test(r.cat)).forEach(r => { if (!supsM[r.email] || (r.t || 0) > (supsM[r.email].t || 0)) supsM[r.email] = r; });
+  const sups = Object.values(supsM).sort((a, b) => (/biovalley/i.test(b.email) - /biovalley/i.test(a.email)) || (b.t || 0) - (a.t || 0)), sup = sups[0];
+  // la prochaine action, la plus urgente d'abord
+  let action = null;
+  const d0 = dem.find(d => !offres.some(o => o.ri === d.r.ri));
+  const nomC = d => d.r.x ? d.r.x.o.nom : d.r.entreprise;
+  if (d0 && !lp.length) action = {urg: 3, txt: `🔥 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> : il faut un prix fournisseur pour lui donner un tarif`,
+    btn: sups.length ? sups.slice(0, 4).map(x => `<button class="btn gold" type="button" data-svask="${x.ri}:${d0.r.ri}">Demander le prix à ${esc(x.x ? x.x.o.nom : x.entreprise)}</button>`).join("") : `<a class="btn gold" href="#produit/${esc(id)}">Voir les fournisseurs</a>`,
+    btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`};
+  else if (d0) { const o = offre(d0.r); action = {urg: 3, txt: `💶 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> et tu as un prix (${eur(lp[0].v)} / ${esc(lp[0].l.unite || "")})${o ? ` · marge ${pct(o.marge)}` : ""} : envoie-lui ton offre`,
+    btn: `<button class="btn primary" type="button" data-svoffre="${d0.r.ri}">Préparer l'offre</button>`, btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`}; }
+  else if (offres.length && !pcs.length) action = {urg: 2, txt: `⏳ Offre envoyée à ${offres.length} client${offres.length > 1 ? "s" : ""} : relance pour obtenir la précommande`, btn: `<button class="btn" type="button" data-svconv="${esc(offres[0].email)}">Voir la conversation</button>`};
+  else if (lp.length && !dem.length) action = {urg: 1, txt: `📣 Tu as un prix fournisseur (${eur(lp[0].v)} / ${esc(lp[0].l.unite || "")}) mais aucun client n'a encore demandé de quantité`, btn: `<a class="btn" href="#produit/${esc(id)}">Ouvrir le produit</a>`};
+  return {id, niveau, fait, action, dem: dem.length, nlp: lp.length, pcs: pcs.length};
+}
+K.prioriteHTML = function(){
+  sprite();
+  const ids = [...new Set((S.produits || []).map(p => ico(p.id)).filter(id => id !== "autre"))];
+  const L = ids.map(avancement).filter(a => a.niveau > 0 || a.action)
+    .sort((a, b) => (b.action?.urg || 0) - (a.action?.urg || 0) || b.niveau - a.niveau || b.dem - a.dem);
+  if (!L.length) return "";
+  const nomP = id => pnom(P(id));
+  const carte = (a, i) => `<div class="pr-c${i === 0 ? " top" : ""}">
+    <div class="pr-h"><svg viewBox="0 0 40 40"><use href="#cs-${a.id}"/></svg><a href="#produit/${esc(a.id)}"><b>${esc(nomP(a.id))}</b></a>${i === 0 ? `<span class="pill bad">PRIORITÉ</span>` : ""}</div>
+    <div class="pr-steps">${ETAPES_P.map((e, k) => `<span class="${a.fait[k] ? "on" : ""}${k === a.niveau - 1 ? " cur" : ""}">${a.fait[k] ? "✓ " : ""}${e}</span>`).join("")}</div>
+    ${a.action ? `<div class="pr-a">${a.action.txt}</div><div class="pr-b">${a.action.btn || ""}${a.action.btn2 || ""}</div>` : `<div class="pr-a muted">Rien d'urgent.</div>`}
+  </div>`;
+  return `<div class="panel prio"><h2>🚨 Priorité <small>le plus avancé en haut</small></h2><div class="pr-l">${L.map(carte).join("")}</div></div>`;
+};
+K.prioMount = function(){
+  const el = document.querySelector(".prio"); if (!el || el.dataset.on) return; el.dataset.on = 1;
+  el.addEventListener("click", e => {
+    const t = e.target;
+    const ak = t.closest("[data-svask]"); if (ak){ e.preventDefault(); const [a, b] = ak.dataset.svask.split(":").map(Number); repondre(a, texteDemandeFournisseur(a, b)); return; }
+    const of = t.closest("[data-svoffre]"); if (of){ e.preventDefault(); const ri = +of.dataset.svoffre; repondre(ri, texteOffre(ri)); return; }
+    const cv = t.closest("[data-svconv]"); if (cv){ e.preventDefault(); convo(cv.dataset.svconv); return; }
+  });
+};
 })();

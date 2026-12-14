@@ -1,4 +1,17 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+
+.prio{margin-bottom:22px;border-color:color-mix(in srgb,#E5484D 45%,var(--line))}
+.prio h2{font-size:22px}
+.pr-l{display:grid;gap:12px}
+.pr-c{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg2);display:grid;gap:10px}
+.pr-c.top{border:2px solid #E5484D;background:color-mix(in srgb,#E5484D 7%,var(--bg2))}
+.pr-h{display:flex;align-items:center;gap:10px;font-size:19px}.pr-h svg{width:40px;height:40px}.pr-h a{color:inherit;text-decoration:none}
+.pr-steps{display:flex;flex-wrap:wrap;gap:6px}
+.pr-steps span{font-size:14px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pr-steps span.on{background:color-mix(in srgb,#30A46C 18%,transparent);border-color:#30A46C;color:inherit;font-weight:700}
+.pr-steps span.cur{outline:2px solid #30A46C}
+.pr-a{font-size:16.5px;line-height:1.45}
+.pr-b{display:flex;gap:10px;flex-wrap:wrap}.pr-b .btn{font-size:15.5px;padding:10px 16px}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0F0E0C"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Le Comptoir"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><title>Le Comptoir</title><style>.cv-or{display:none!important}</style><script src="pont.js"></script><script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script></head><body>
 <title>Le Comptoir</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1138,7 +1151,7 @@ function carte(){
 function chargerCarte(){
   if (chargerCarte.p) return chargerCarte.p;
   const un = src => new Promise((ok, ko) => { const sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = () => ko(new Error(src)); document.head.appendChild(sc); });
-  chargerCarte.p = Promise.all([un("carte.js"), un("geo-pays.js"), un("geo-villes.js")]).then(() => { if (current === "carte") render(); })
+  chargerCarte.p = Promise.all([un("carte.js"), un("geo-pays.js"), un("geo-villes.js")]).then(() => { if (current === "carte" || current === "aujourdhui") render(); })
     .catch(e => { chargerCarte.p = null; const v = $("#view .c-load"); if (v) v.textContent = "La carte n'a pas pu se charger. Recharge la page."; });
   return chargerCarte.p;
 }
@@ -1176,6 +1189,7 @@ function render(){
   if (current === "aujourdhui") drawMap();
   if (current === "carte" && window.CARTE?.mount) CARTE.mount();
   if (current === "suivi" && window.CARTE?.suiviMount) CARTE.suiviMount();
+  if (current === "aujourdhui" && window.CARTE?.prioMount) CARTE.prioMount();
   if (current === "produit" && window.CARTE?.ppMount) CARTE.ppMount(filt.pid);
   { const el = $("#n-suivi"); if (el) el.textContent = (LIVE.reponses || []).filter(r => /À TOI|à étudier/i.test(r.etat) && r.t && Date.now() - r.t < 7 * 864e5).length || ""; }
   if (window.CARTE?.pf) CARTE.pfRender();
@@ -1418,7 +1432,8 @@ function tableauDeBord(aEnc, ca, actives, encaisseTot){
     return `<tr class="click" data-kgo="p:${esc(p.id)}"><td><span class="dot" style="background:${esc(accent(p))}"></span><b>${esc(pnom(p))}</b></td><td class="num">${z(l.length)}</td>${GROUPES.map(([k]) => `<td class="num">${z(n[k])}</td>`).join("")}<td class="num">${mt ? fmtE(mt,0) : `<span class="muted">–</span>`}</td></tr>`;
   }).join("");
   const sansP = S.fournisseurs.filter(x => !x.produitId).length + S.clients.filter(x => !x.produitId).length;
-  return `<div class="kpis dash">
+  if (!window.CARTE?.prioriteHTML) chargerCarte();
+  return `${window.CARTE?.prioriteHTML ? CARTE.prioriteHTML() : ""}<div class="kpis dash">
       ${big("Fournisseurs", fmtN(F.n), `${fmtN(F.avecEmail)} avec email`, "f")}
       ${big("Clients (acheteurs)", fmtN(Cl.n), `${fmtN(Cl.avecEmail)} avec email`, "c")}
       ${big("Emails envoyés", fmtN(F.contactes + Cl.contactes), `${fmtN(F.contactes)} fournisseurs · ${fmtN(Cl.contactes)} clients`)}
