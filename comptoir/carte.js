@@ -916,7 +916,10 @@ function avancement(id){
   const d0 = dem.find(d => !offres.some(o => o.ri === d.r.ri));
   const nomC = d => d.r.x ? d.r.x.o.nom : d.r.entreprise;
   if (d0 && !lp.length) action = {urg: 3, txt: `🔥 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> : il faut un prix fournisseur pour lui donner un tarif`,
-    btn: sups.length ? sups.slice(0, 4).map(x => `<button class="btn gold" type="button" data-svask="${x.ri}:${d0.r.ri}">Demander le prix à ${esc(x.x ? x.x.o.nom : x.entreprise)}</button>`).join("") : `<a class="btn gold" href="#produit/${esc(id)}">Voir les fournisseurs</a>`,
+    btn: sups.length ? sups.slice(0, 4).map(x => { const n = esc(x.x ? x.x.o.nom : x.entreprise), ev = String(x.envoi || "");
+      if (/^envoy/i.test(ev)) return `<span class="btn pr-done" aria-disabled="true">✓ Prix demandé à ${n}</span>`;
+      if (/envoyer/i.test(ev)) return `<span class="btn pr-wait" aria-disabled="true">⏳ ${n} : demande prête, part dès que le script tourne</span>`;
+      return `<button class="btn gold" type="button" data-svask="${x.ri}:${d0.r.ri}">Demander le prix à ${n}</button>`; }).join("") : `<a class="btn gold" href="#produit/${esc(id)}">Voir les fournisseurs</a>`,
     btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`};
   else if (d0) { const o = offre(d0.r); action = {urg: 3, txt: `💶 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> et tu as un prix (${eur(lp[0].v)} / ${esc(lp[0].l.unite || "")})${o ? ` · marge ${pct(o.marge)}` : ""} : envoie-lui ton offre`,
     btn: `<button class="btn primary" type="button" data-svoffre="${d0.r.ri}">Préparer l'offre</button>`, btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`}; }
