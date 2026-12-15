@@ -1076,7 +1076,7 @@ const F_CLI = [
   {k:"source", label:"Comment je l'ai trouvé", ph:"Instagram, salon, bouche-à-oreille…"}, {k:"potentiel", label:"Potentiel par commande (€)", type:"number"},
   ...PROSPECT_FIELDS,
   {type:"section", label:"Suite"},
-  {k:"prochaineAction", label:"Prochaine action", full:true, ph:"ex. Envoyer un échantillon de 100 g"}, {k:"dateRelance", label:"À faire le", type:"date"},
+  {k:"prochaineAction", label:"Prochaine action", full:true, ph:"ex. Envoyer le tarif complet"}, {k:"dateRelance", label:"À faire le", type:"date"},
   {k:"notes", label:"Notes", type:"textarea", full:true},
 ];
 function editClient(c, preset){ setOpts(F_CLI, "produitId", prodOpts()); openForm({title: c ? c.nom : "Nouveau client ou prospect", fields:F_CLI, values:c || {}, col:"clients", defaults:{type:"Pro", etape:"À contacter", ...preset},
@@ -1208,7 +1208,7 @@ function campagnePrete(camp){
   if (s && (s.prets || s.bloques)) return (s.prets || []).includes(camp) ? true : (s.bloques || []).includes(camp) ? "prix" : "modele";
   return /^fournisseurs$/.test(camp) ? true : ["dattes","figue","olive"].includes(camp) ? "prix" : "modele";
 }
-const DEC = {email:"À décider : trouver son email", source:"À décider : dire où tu as trouvé son adresse", prix:"À décider : remplir les prix des emails acheteurs", modele:"À décider : écrire l'email pour ce produit", repondre:"À décider : répondre à son email", devis:"À décider : étudier son devis", fin:"À décider : sans réponse après relance", pause:"À décider : mis en pause dans le Sheet"};
+const DEC = {email:"À décider : trouver son email", source:"À décider : dire où tu as trouvé son adresse", prix:"À décider : remplir les prix des emails acheteurs", modele:"À décider : écrire l'email pour ce produit", repondre:"Réponse reçue, à traiter", devis:"Devis reçu, prix enregistré", fin:"À décider : sans réponse après relance", pause:"À décider : mis en pause dans le Sheet"};
 /* état de chaque contact : [texte, couleur, groupe]. Groupes : lancer, file, attente, decision, repondu, stop */
 function etatEmail(o){
   const a = o.autoStatut || "", et = o.etape || o.statut || "";
@@ -1217,18 +1217,20 @@ function etatEmail(o){
   if (a === "pas intéressé" || et === "Perdu" || et === "Écarté") return ["Pas intéressé", "rouge", "stop"];
   if (a === "commande" || ["Précommande","Client fidèle","Retenu"].includes(et)) return [et === "Retenu" ? "Retenu" : "Commande", "vert", "repondu"];
   if (a === "à toi de répondre") return [DEC.repondre, "orange", "decision"];
-  if (a === "devis reçu" || DEVIS_F.includes(et)) return [et === "Devis reçu" || a === "devis reçu" ? DEC.devis : et, et === "Devis reçu" || a === "devis reçu" ? "orange" : "vert", et === "Devis reçu" || a === "devis reçu" ? "decision" : "repondu"];
+  if (a === "devis reçu" || DEVIS_F.includes(et)) return [et === "Devis reçu" || a === "devis reçu" ? DEC.devis : et, "vert", "repondu"];
   if (a === "en discussion" || o.derniereReponse || ["Intéressé","Échantillon envoyé"].includes(et)) return ["A répondu", "vert", "repondu"];
-  if (a === "sans réponse") return [DEC.fin, "orange", "decision"];
-  if (a === "pause") return [DEC.pause, "orange", "decision"];
+  if (a === "sans réponse") return ["Sans réponse après relance", "gris", "stop"];
+  if (a === "pause") return ["En pause", "gris", "lancer"];
   if (o.dernierContact || a === "envoyé"){ const r = num(o.nbRelances); return [(r ? `Relancé ${r} fois, en attente de réponse` : "Envoyé, en attente de réponse") + (o.dernierContact ? " · " + fmtD(o.dernierContact) : ""), "bleu", "attente"]; }
   const e = emailsOf(o)[0];
-  if (!e) return [DEC.email, "orange", "decision"];
+  if (!e) return ["Pas d'email : à appeler", "gris", "lancer"];
+  const horsP = o.produitId && !PRIO_PROD[o.produitId];
   const sc = suiviIdx()[e];
-  if (sc){ const ok = campagnePrete(sc.campagne || ""); return ok === true ? ["Dans la file d'envoi", "ciel", "file"] : [DEC[ok], "orange", "decision"]; }
+  if (sc){ const ok = campagnePrete(sc.campagne || ""); return ok === true ? ["Dans la file d'envoi", "ciel", "file"] : ["Produit en pause (hors des 4 produits)", "gris", "lancer"]; }
   if (o.autoEnvoi === "non") return ["Pas encore lancé", "gris", "lancer"];
-  if (!sourceAdresse(o)) return [DEC.source, "orange", "decision"];
-  const ok = campagnePrete(campDe(o)); if (ok !== true) return [DEC[ok], "orange", "decision"];
+  if (horsP) return ["Produit en pause (hors des 4 produits)", "gris", "lancer"];
+  if (!sourceAdresse(o)) return ["Pas encore lancé", "gris", "lancer"];
+  const ok = campagnePrete(campDe(o)); if (ok !== true) return ["Produit en pause (hors des 4 produits)", "gris", "lancer"];
   return ["Dans la file d'envoi", "ciel", "file"];
 }
 const COUL = {gris:"", ciel:"sky", bleu:"blue", orange:"warn", vert:"good", rouge:"bad"};
@@ -1379,7 +1381,7 @@ function chiffres(list){
   const reponses = list.filter(o => o.derniereReponse || DONE_C.includes(o.etape) || DEVIS_F.includes(o.statut) || ["en discussion","à toi de répondre","devis reçu","commande","pas intéressé","STOP"].includes(o.autoStatut)).length;
   return {n: list.length, avecEmail: list.filter(o => o.email && o.stop !== "oui").length, contactes, reponses};
 }
-const GROUPES = [["lancer","Pas lancés",""],["file","Dans la file","sky"],["attente","En attente de réponse","blue"],["decision","À décider","warn"],["repondu","Ont répondu","good"],["stop","Arrêtés (STOP)","bad"]];
+const GROUPES = [["lancer","Pas lancés",""],["file","Dans la file","sky"],["attente","En attente de réponse","blue"],["decision","Réponses à traiter","warn"],["repondu","Ont répondu","good"],["stop","Arrêtés (STOP)","bad"]];
 function compter(list){ const n = {lancer:0, file:0, attente:0, decision:0, repondu:0, stop:0}; list.forEach(o => n[etatEmail(o)[2]]++); return n; }
 const BOT = {run:false, fait:0, total:0, arme:false};
 function panneauBot(){
@@ -1404,7 +1406,7 @@ function panneauDecisions(){
   S.fournisseurs.concat(S.clients).forEach(o => { const [t, , g] = etatEmail(o); if (g === "decision") parLabel[t] = (parLabel[t] || 0) + 1; });
   const ordre = [DEC.repondre, DEC.devis, DEC.prix, DEC.modele, DEC.source, DEC.email, DEC.fin, DEC.pause];
   const rows = ordre.filter(t => parLabel[t]).map(t => `<li data-kgo="d:${esc(t)}" tabindex="0"><span class="pill warn">${fmtN(parLabel[t])}</span><span class="t">${esc(t.replace("À décider : ", ""))}</span><span class="when small muted">voir ›</span></li>`).join("");
-  return `<div class="panel"><h2>Décisions à prendre <small>${rows ? "clique pour voir les contacts" : "rien"}</small></h2>${rows ? `<ul class="todo">${rows}</ul>` : `<p class="small muted" style="margin:0">Aucune décision en attente. Le bot s'occupe du reste.</p>`}</div>`;
+  return `<div class="panel"><h2>Réponses à traiter <small>${rows ? "clique pour voir les contacts" : "rien"}</small></h2>${rows ? `<ul class="todo">${rows}</ul>` : `<p class="small muted" style="margin:0">Aucune réponse à traiter. Le bot s'occupe du reste.</p>`}</div>`;
 }
 async function lancerBot(){
   if (!DB || !canWrite || BOT.run) return;

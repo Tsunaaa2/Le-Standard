@@ -512,7 +512,7 @@ async function proposerClaude(r, ta, btn, orient){
   const o = r.x ? r.x.o : {}, p = P(o.produitId || (r.prod !== "autre" ? r.prod : "")), regl = LIVE.regl || {};
   const infoP = p ? `Produit : ${pnom(p)}. Prix de vente pro : ${num(p.prixPro)} € HT par ${p.unite}. Offres : ${(p.marque?.offres || []).map(x => x.nom + " " + x.prix).join(" ; ")}. Quantité de départ à annoncer aux fournisseurs : ${p.qte1 || "?"}, puis ${p.qte2 || "?"}.` : "";
   const consigne = `Tu écris la réponse email de Comptoir d'Or, une jeune entreprise française qui importe des produits de Tunisie et de Madagascar et les vend aux professionnels en France.
-Règles : en français, vouvoiement, court (moins de 140 mots), simple et poli. Ne jamais proposer d'échantillon gratuit. Ne rien inventer (aucune certification, aucun prix, aucun délai, aucun nom de société qui ne serait pas donné ici). Pas de crochets à remplir.
+Règles : en français, vouvoiement, court (moins de 140 mots), simple et poli. Ne jamais proposer d'échantillon, ni gratuit ni payant. Ne jamais proposer d'acheter ou de commander à un fournisseur : on lui demande seulement ses prix, son minimum, sa fiche technique et un devis. Ne rien inventer (aucune certification, aucun prix, aucun délai, aucun nom de société qui ne serait pas donné ici). Pas de crochets à remplir.
 ${r.qui === "f" ? "Le contact est un FOURNISSEUR. Réponds à ses questions avec les infos données. S'il demande une quantité, annonce la quantité de départ puis le palier suivant, et demande son prix pour les deux paliers et son minimum de commande. Ne donne pas de numéro de TVA ni de SIRET (pas encore créés) : dis que nos coordonnées complètes suivront avec la commande." : "Le contact est un CLIENT professionnel (magasin, grossiste). Les ventes se font en précommande avec un acompte de 30 %. Donne le prix pro si utile et demande la quantité souhaitée."}
 ${infoP}
 Signe exactement ainsi :
@@ -862,7 +862,7 @@ function convo(email){
     ${der ? `<div class="cv-zone">
       ${sugg.length ? `<div class="cv-sug">${sugg.map((g, i) => `<button type="button" class="cv-chip" data-cvsug="${i}">${esc(g.l)}</button>`).join("")}</div>` : ""}
       <textarea id="cvT" rows="6" placeholder="Choisis une suggestion ou écris ta réponse…">${esc(sugg[0]?.t || "")}</textarea>
-      <div class="cv-or"><input id="cvO" type="text" placeholder="Orienter la réponse : plus court, propose 20 L, demande l'échantillon payant…"><button class="btn" type="button" id="cvR" data-lbl="↻ Refaire">↻ Refaire</button></div>
+      <div class="cv-or"><input id="cvO" type="text" placeholder="Orienter la réponse : plus court, annonce 20 L, demande le devis pour 25 L…"><button class="btn" type="button" id="cvR" data-lbl="↻ Refaire">↻ Refaire</button></div>
       <div class="cv-go"><span>Rien ne part sans ton clic. Le script l'envoie dans le fil Gmail sous 5 min.</span><button class="btn primary" type="button" id="cvGo">Envoyer</button></div>
     </div>` : `<p class="cv-vide">Il n'a pas encore répondu : tu pourras lui répondre ici dès qu'il écrit.</p>`}
   </div>`;
@@ -892,7 +892,6 @@ function suggestions(r){
   } else {
     const cli = demandeClients(r.prod)[0];
     add("💬 Demander prix et minimum", () => texteDemandeFournisseur(r.ri, cli ? cli.r.ri : 0));
-    add("🧪 Échantillon payant", () => `Bonjour,\n\nMerci pour votre réponse.\n\nAvant une première commande, nous aimerions recevoir un échantillon payant de votre produit, avec sa fiche technique et un certificat d'analyse (COA). Pouvez-vous nous indiquer son prix et les frais d'envoi vers la France ?${signature()}`);
   }
   add("✍️ Réponse proposée", () => brouillonLocal(r));
   add("🙏 Merci, on revient vers vous", () => `Bonjour,\n\nMerci beaucoup pour votre retour. Nous étudions votre message et revenons vers vous très vite.${signature()}`);
