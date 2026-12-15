@@ -332,6 +332,7 @@ h3.sub{font:800 16px "Baloo 2",sans-serif;margin:14px 0 8px;color:var(--gold)}
 .bqed{padding:14px;border-radius:16px;background:#1c1740}.bqr{display:grid;grid-template-columns:1.6fr 1fr 1fr auto;gap:8px;align-items:end;margin:8px 0}
 .bqr select,.bqr input{width:100%;box-sizing:border-box;min-height:42px;border-radius:10px;border:1px solid #ffffff33;background:#0f0c22;color:#fff;padding:6px 8px;font:inherit}
 .bqr label{display:grid;gap:4px;font-size:12px;font-weight:700}
+.qh{display:block;font-style:normal;font-size:12px;color:#cfc6ff;margin-top:4px;line-height:1.35}
 </style>
 <script>window.onerror=function(m,s,l){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#c0392b;color:#fff;padding:10px;font:14px sans-serif';d.textContent='Erreur : '+m+' (ligne '+l+')';(document.body||document.documentElement).appendChild(d)};</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(function(t){var r=t&&t.rows[0]&&t.rows[0].cells[i];return r?r.textContent:''})(c.closest('table'))}}).observe(document,{childList:true,subtree:true})</script>
@@ -979,22 +980,22 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     function weekStart(d) { const [y, m, dd] = d.split('-').map(Number); const t = new Date(y, m - 1, dd); const w = (t.getDay() + 6) % 7; return dstr(new Date(y, m - 1, dd - w)); }
     const lesDay = d => LESSONS.filter(l => { var _a; return ((_a = lessons[l.id]) === null || _a === void 0 ? void 0 : _a.ok) && (lessons[l.id].at || '').slice(0, 10) === d; }).length;
     const QD = [
-        { id: 'd15', i: '📞', t: 'Passer 15 appels', goal: 15, xp: 50, v: (cs) => cs.length },
-        { id: 'd5j', i: '🗣️', t: 'Parler à 5 vraies personnes', goal: 5, xp: 30, v: (cs) => cs.filter(JOINT).length },
-        { id: 'd1o', i: '🔥', t: 'Décrocher 1 intéressé', goal: 1, xp: 50, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
-        { id: 'd1l', i: '🎓', t: 'Réussir 1 leçon', goal: 1, xp: 20, v: (cs, d) => lesDay(d) }
+        { id: 'd15', h: 'Chaque appel enregistré compte, même sans réponse.', i: '📞', t: 'Passer 15 appels', goal: 15, xp: 50, v: (cs) => cs.length },
+        { id: 'd5j', h: 'Un appel où quelqu’un décroche et te parle. Ça compte si tu choisis : Pas intéressé, À rappeler, Intéressé ou Précommande. Pas de réponse, répondeur et faux numéro ne comptent pas.', i: '🗣️', t: 'Parler à 5 vraies personnes', goal: 5, xp: 30, v: (cs) => cs.filter(JOINT).length },
+        { id: 'd1o', h: 'Un appel enregistré avec le résultat Intéressé ou Précommande.', i: '🔥', t: 'Décrocher 1 intéressé', goal: 1, xp: 50, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
+        { id: 'd1l', h: 'Va dans Apprendre et réussis le quiz d’une leçon.', i: '🎓', t: 'Réussir 1 leçon', goal: 1, xp: 20, v: (cs, d) => lesDay(d) }
     ];
     const QB = [
-        { id: 'b3m', i: '📧', t: 'Récupérer 3 emails', goal: 3, xp: 80, v: cs => cs.filter(c => c.email).length },
-        { id: 'b2c', i: '🕵️', t: 'Noter 2 prénoms de décideurs', goal: 2, xp: 80, v: cs => cs.filter(c => c.contact).length },
-        { id: 'b3e', i: '🌅', t: '3 appels avant 10 h', goal: 3, xp: 80, v: cs => cs.filter(c => new Date(c.at).getHours() < 10).length },
-        { id: 'b25', i: '🏃', t: 'Passer 25 appels', goal: 25, xp: 120, v: cs => cs.length },
-        { id: 'b1c', i: '📦', t: 'Décrocher 1 précommande', goal: 1, xp: 150, v: cs => cs.filter(c => c.res === 'cmd').length },
-        { id: 'b2r', i: '⏰', t: 'Programmer 2 rappels précis', goal: 2, xp: 80, v: cs => cs.filter(c => c.res === 'rap' && c.rappel).length },
-        { id: 'b8j', i: '🗣️', t: 'Parler à 8 vraies personnes', goal: 8, xp: 100, v: cs => cs.filter(JOINT).length },
-        { id: 'b2o', i: '🔥', t: 'Décrocher 2 intéressés', goal: 2, xp: 120, v: cs => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length }
+        { id: 'b3m', h: 'Note l’email du client dans la fiche d’appel.', i: '📧', t: 'Récupérer 3 emails', goal: 3, xp: 80, v: cs => cs.filter(c => c.email).length },
+        { id: 'b2c', h: 'Note le prénom du gérant dans le bloc-notes.', i: '🕵️', t: 'Noter 2 prénoms de décideurs', goal: 2, xp: 80, v: cs => cs.filter(c => c.contact).length },
+        { id: 'b3e', h: 'Enregistre 3 appels avant 10 h du matin.', i: '🌅', t: '3 appels avant 10 h', goal: 3, xp: 80, v: cs => cs.filter(c => new Date(c.at).getHours() < 10).length },
+        { id: 'b25', h: 'Chaque appel enregistré compte, même sans réponse.', i: '🏃', t: 'Passer 25 appels', goal: 25, xp: 120, v: cs => cs.length },
+        { id: 'b1c', h: 'Un appel enregistré avec le résultat Précommande.', i: '📦', t: 'Décrocher 1 précommande', goal: 1, xp: 150, v: cs => cs.filter(c => c.res === 'cmd').length },
+        { id: 'b2r', h: 'Résultat À rappeler, avec une date de rappel.', i: '⏰', t: 'Programmer 2 rappels précis', goal: 2, xp: 80, v: cs => cs.filter(c => c.res === 'rap' && c.rappel).length },
+        { id: 'b8j', h: 'Un appel où quelqu’un décroche et te parle. Ça compte si tu choisis : Pas intéressé, À rappeler, Intéressé ou Précommande. Pas de réponse, répondeur et faux numéro ne comptent pas.', i: '🗣️', t: 'Parler à 8 vraies personnes', goal: 8, xp: 100, v: cs => cs.filter(JOINT).length },
+        { id: 'b2o', h: 'Résultat Intéressé ou Précommande, 2 fois aujourd’hui.', i: '🔥', t: 'Décrocher 2 intéressés', goal: 2, xp: 120, v: cs => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length }
     ];
-    QB.push({ id: 't5n', i: '🥊', t: 'Troll : te prendre 5 non sans craquer', goal: 5, xp: 70, v: cs => cs.filter(c => c.res === 'non').length }, { id: 't3r', i: '📼', t: 'Troll : laisser 3 messages sur répondeur', goal: 3, xp: 60, v: cs => cs.filter(c => c.res === 'rep').length }, { id: 't10v', i: '👻', t: 'Troll : 10 appels dans le vide', goal: 10, xp: 60, v: cs => cs.filter(c => c.res === 'nr').length });
+    QB.push({ id: 't5n', h: 'Résultat Pas intéressé, 5 fois. Chaque non te rapproche d’un oui !', i: '🥊', t: 'Troll : te prendre 5 non sans craquer', goal: 5, xp: 70, v: cs => cs.filter(c => c.res === 'non').length }, { id: 't3r', h: 'Résultat Répondeur, en laissant un message.', i: '📼', t: 'Troll : laisser 3 messages sur répondeur', goal: 3, xp: 60, v: cs => cs.filter(c => c.res === 'rep').length }, { id: 't10v', h: 'Résultat Pas de réponse, 10 fois.', i: '👻', t: 'Troll : 10 appels dans le vide', goal: 10, xp: 60, v: cs => cs.filter(c => c.res === 'nr').length });
     function nonRun() { let b = 0, s = 0; [...calls].sort((a, b) => a.at < b.at ? -1 : 1).filter(JOINT).forEach(c => { s = c.res === 'non' ? s + 1 : 0; b = Math.max(b, s); }); return b; }
     function phoenix() { let s = 0, ok = false; [...calls].sort((a, b) => a.at < b.at ? -1 : 1).filter(JOINT).forEach(c => { if (c.res === 'non')
         s++;
@@ -1009,12 +1010,12 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     const dayDone = (cs, d) => QD.every(q => q.v(cs, d) >= q.goal) && bonusOf(d).v(cs, d) >= bonusOf(d).goal;
     function chests() { const bd = byDay(); return Object.keys(bd).filter(d => dayDone(bd[d], d)).length; }
     const QW = [
-        { id: 'w60', i: '🏃', t: '60 appels dans la semaine', goal: 60, xp: 150, v: (cs) => cs.length },
-        { id: 'w5o', i: '💎', t: '5 intéressés dans la semaine', goal: 5, xp: 200, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
-        { id: 'w4d', i: '📅', t: 'Appeler 4 jours différents', goal: 4, xp: 100, v: (cs) => new Set(cs.map(c => c.at.slice(0, 10))).size },
-        { id: 'w2c', i: '📦', t: '2 précommandes dans la semaine', goal: 2, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').length },
-        { id: 'w100', i: '⚖️', t: '100 kg précommandés dans la semaine', goal: 100, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0) },
-        { id: 'w15m', i: '📧', t: '15 emails récupérés dans la semaine', goal: 15, xp: 200, v: (cs) => cs.filter(c => c.email).length }
+        { id: 'w60', h: 'Tous tes appels de la semaine, rappels compris.', i: '🏃', t: '60 appels dans la semaine', goal: 60, xp: 150, v: (cs) => cs.length },
+        { id: 'w5o', h: 'Résultat Intéressé ou Précommande, 5 fois dans la semaine.', i: '💎', t: '5 intéressés dans la semaine', goal: 5, xp: 200, v: (cs) => cs.filter(c => c.res === 'oui' || c.res === 'cmd').length },
+        { id: 'w4d', h: 'Passe au moins un appel 4 jours différents.', i: '📅', t: 'Appeler 4 jours différents', goal: 4, xp: 100, v: (cs) => new Set(cs.map(c => c.at.slice(0, 10))).size },
+        { id: 'w2c', h: 'Résultat Précommande, 2 fois dans la semaine.', i: '📦', t: '2 précommandes dans la semaine', goal: 2, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').length },
+        { id: 'w100', h: 'Additionne les kilos notés sur tes précommandes.', i: '⚖️', t: '100 kg précommandés dans la semaine', goal: 100, xp: 300, v: (cs) => cs.filter(c => c.res === 'cmd').reduce((s, c) => s + (+c.kg || 0), 0) },
+        { id: 'w15m', h: 'Note l’email du client dans la fiche d’appel.', i: '📧', t: '15 emails récupérés dans la semaine', goal: 15, xp: 200, v: (cs) => cs.filter(c => c.email).length }
     ];
     function byDay() { const o = {}; calls.forEach(c => { (o[c.at.slice(0, 10)] || (o[c.at.slice(0, 10)] = [])).push(c); }); return o; }
     function questXP() {
@@ -1264,7 +1265,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
             cb.style.display = 'none';
         $('#qtxt').textContent = n >= DAYGOAL ? 'Quête réussie ! 🎉' : 'appels passés aujourd’hui';
     }
-    function qrow(q, v) { const ok = v >= q.goal; return `<div class="qrow${ok ? ' ok' : ''}"><span class="qi">${ok ? '✅' : q.i}<\/span><span><b>${esc(q.t)}<\/b><span class="mbar"><i style="width:${Math.min(100, v / q.goal * 100)}%"><\/i><\/span><small>${Math.min(v, q.goal)} / ${q.goal}<\/small><\/span><span class="qx">+${q.xp}<\/span><\/div>`; }
+    function qrow(q, v) { const ok = v >= q.goal; return `<div class="qrow${ok ? ' ok' : ''}"><span class="qi">${ok ? '✅' : q.i}<\/span><span><b>${esc(q.t)}<\/b><span class="mbar"><i style="width:${Math.min(100, v / q.goal * 100)}%"><\/i><\/span><small>${Math.min(v, q.goal)} / ${q.goal}<\/small>${q.h && !ok ? `<em class="qh">💡 ${esc(q.h)}<\/em>` : ''}<\/span><span class="qx">+${q.xp}<\/span><\/div>`; }
     function renderProg() {
         var _a;
         const s = stats(), x = totalXP(), i = level(x), tr = tierOf(i), hi = (_a = LV[i + 1]) === null || _a === void 0 ? void 0 : _a[0], lo = LV[i][0];
@@ -1469,7 +1470,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
   ${h.length ? `<div class="hist"><b>Déjà appelé ${h.length} fois<\/b>${h.map(c => { var _a; return `<div>${esc(frTime(c.at))} · <b>${esc(((_a = RES[c.res]) === null || _a === void 0 ? void 0 : _a.n) || c.res)}<\/b>${c.contact ? ' · ' + esc(c.contact) : ''}${c.note ? ' · ' + esc(c.note) : ''}<\/div>`; }).join('')}<\/div>` : ''}
   ${ctxHTML(p.p)}<details><summary class="btn" style="display:inline-block">📜 Voir le script ${esc(pr.n)}<\/summary>${scriptHTML(p.p, p)}<\/details>
   <h3>Comment ça s’est passé ?<\/h3>
-  <div class="res" id="rb">${Object.entries(RES).map(([k, r]) => `<button data-r="${k}" style="background:${r.c}">${r.e} ${esc(r.n)}<small>${esc(r.s)} · +${r.xp} XP<\/small><\/button>`).join('')}<\/div>
+  <div class="res" id="rb">${Object.entries(RES).map(([k, r]) => `<button data-r="${k}" style="background:${r.c}">${r.e} ${esc(r.n)}<small>${esc(r.s)} · +${r.xp} XP${['non', 'rap', 'oui', 'cmd'].includes(k) ? ' · 🗣️ vraie personne' : ''}<\/small><\/button>`).join('')}<\/div>
   <div id="more2" style="display:none;gap:12px" >
    <div><b>Intérêt<\/b><div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button data-s="${i}" aria-label="${i} étoile(s)">★<\/button>`).join('')}<\/div><\/div>
    <div class="f">
@@ -1909,7 +1910,7 @@ if(!Object.fromEntries){Object.fromEntries=function(a){var o={};Array.from(a).fo
     (function () { const n = document.querySelector('nav'); if (n && innerWidth <= 600)
         document.body.appendChild(n); })();
     /* mise à jour automatique : recharge si une nouvelle version est en ligne */
-    const BUILD = '1797270502';
+    const BUILD = '1797357113';
     function checkUpdate() { if (location.protocol !== 'https:')
         return; fetch(location.pathname + '?nocache=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = /const BUILD = '(\d+)'/.exec(t) || /BUILD='(\d+)'/.exec(t); if (m && m[1] !== BUILD)
         location.reload(); }).catch(() => { }); }
