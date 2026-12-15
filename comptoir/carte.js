@@ -465,7 +465,7 @@ K.suiviMount = function(){
     if (t.closest("[data-svmore]")){ SV.lim += 80; render(); return; }
     const px = t.closest("[data-svprix]"); if (px){ const f = S.fournisseurs.find(x => x.id === px.dataset.svprix); if (f){ K.produit(f.produitId); K.pf.form = f.id; pfRender(); } return; }
     const rp = t.closest("[data-svrep]"); if (rp){ repondre(+rp.dataset.svrep); return; }
-    const ak = t.closest("[data-svask]"); if (ak){ const [a, b] = ak.dataset.svask.split(":").map(Number); repondre(a, texteDemandeFournisseur(a, b)); return; }
+    const ak = t.closest("[data-svask]"); if (ak){ const [a, b] = ak.dataset.svask.split(":").map(Number); const rr = (LIVE.reponses || []).find(x => x.ri === a); if (rr && etatDemande(rr.email).etat !== "libre"){ toast("Déjà demandé à ce contact : on ne renvoie pas le même mail."); return; } repondre(a, texteDemandeFournisseur(a, b)); return; }
     const of = t.closest("[data-svoffre]"); if (of){ const ri = +of.dataset.svoffre; repondre(ri, texteOffre(ri)); return; }
     const cl = t.closest("[data-svcli]"); if (cl){ const [a, b] = cl.dataset.svcli.split(":").map(Number); repondre(a, texteReponseClient(a)); return; }
     const fa = t.closest("[data-svfait]"); if (fa){ dejaRepondu(+fa.dataset.svfait, fa); return; }
@@ -588,7 +588,7 @@ function liensHTML(r){
     const liste = Object.values(sups);
     const nbF = S.fournisseurs.filter(f => f.produitId === pid).length;
     const lignes = liste.map(x => { const f = x.x?.o, pr = lignesPrix(pid).filter(l => l.f === f)[0];
-      return `<div class="lk-row"><span><b>${esc(f ? f.nom : x.entreprise)}</b><small>${esc((x.infos || x.resume || "").slice(0, 150))}</small></span>${pr ? `<em class="ok">${eur(pr.v)} / ${esc(pr.l.unite || "")}</em>` : `<em class="no">pas de prix</em>`}<button class="btn small gold" type="button" data-svask="${x.ri}:${r.ri}">Lui demander${q ? " le prix pour " + esc(q.txt) : " son prix"}</button></div>`; }).join("");
+      return `<div class="lk-row"><span><b>${esc(f ? f.nom : x.entreprise)}</b><small>${esc((x.infos || x.resume || "").slice(0, 150))}</small></span>${pr ? `<em class="ok">${eur(pr.v)} / ${esc(pr.l.unite || "")}</em>` : `<em class="no">pas de prix</em>`}${etatDemande(x.email).etat === "libre" ? `<button class="btn small gold" type="button" data-svask="${x.ri}:${r.ri}">Lui demander${q ? " le prix pour " + esc(q.txt) : " son prix"}</button>` : boutonDemande(x, r.ri)}</div>`; }).join("");
     return `<div class="lk"><div class="lk-t">🔗 Qui peut le servir ${q ? `· il veut <b>${esc(q.txt)}</b>` : ""}</div>
       ${liste.length ? lignes : `<div class="lk-row"><span>Aucun fournisseur de ce produit n'a encore répondu (${nbF} contactés).</span></div>`}
       <div class="lk-sum">${best ? `Meilleur prix reçu : <b>${eur(best.v)} / ${esc(best.l.unite || "")}</b> (${esc(best.f.nom)})${p && (best.l.unite || "") === (p.unite || "") ? ` · tu vends ${eur(num(p.prixPro))} · marge ${eur(num(p.prixPro) - best.v)} / ${esc(p.unite)}` : ""}` : "Aucun prix reçu pour ce produit : <b>demande d'abord le prix aux fournisseurs</b>, puis réponds au client."}</div>
@@ -598,7 +598,7 @@ function liensHTML(r){
   const dem = demandeClients(pid);
   if (!dem.length) return "";
   return `<div class="lk"><div class="lk-t">🔗 Clients qui attendent ce produit</div>${dem.slice(0, 5).map(d => `<div class="lk-row"><span><b>${esc(d.r.x ? d.r.x.o.nom : d.r.entreprise)}</b><small>veut ${esc(d.q.txt)} · ${esc(hFR(d.r.t))}</small></span><button class="btn small" type="button" data-svcli="${d.r.ri}:${r.ri}">Répondre au client</button></div>`).join("")}
-    <div class="lk-acts"><button class="btn small gold" type="button" data-svask="${r.ri}:${dem[0].r.ri}">Demander le prix pour ${esc(dem[0].q.txt)}</button></div></div>`;
+    <div class="lk-acts">${etatDemande(r.email).etat === "libre" ? `<button class="btn small gold" type="button" data-svask="${r.ri}:${dem[0].r.ri}">Demander le prix pour ${esc(dem[0].q.txt)}</button>` : boutonDemande(r, dem[0].r.ri)}</div></div>`;
 }
 const signature = () => { const g = LIVE.regl || {}, nom = String(g["Ton nom (signature)"] || "").trim(), tel = String(g["Ton téléphone (signature)"] || "").trim(); return `\n\nBien cordialement,\n${nom ? nom + "\n" : ""}L'équipe Comptoir d'Or${tel ? "\n" + tel : ""}`; };
 function texteDemandeFournisseur(supRi, cliRi){
@@ -900,6 +900,23 @@ function suggestions(r){
 }
 K.convo = convo;
 
+
+/* Où en est notre demande à ce contact : jamais deux fois le même mail à quelqu'un qui a déjà répondu */
+function etatDemande(email){
+  const e = lc(email || ""), rows = (LIVE.reponses || []).filter(r => lc(r.email) === e).sort((a, b) => (a.t || 0) - (b.t || 0));
+  const iAsk = rows.map(r => /envoy/i.test(String(r.envoi || ""))).lastIndexOf(true);
+  if (iAsk < 0) return {etat: "libre"};
+  const ask = rows[iAsk], apres = rows.slice(iAsk + 1);
+  if (apres.length) return {etat: "repondu", r: apres[apres.length - 1]};
+  return {etat: /^envoy/i.test(String(ask.envoi)) ? "envoye" : "attente", r: ask};
+}
+function boutonDemande(x, cliRi){
+  const n = esc(x.x ? x.x.o.nom : x.entreprise), d = etatDemande(x.email);
+  if (d.etat === "repondu") return `<button class="btn pr-done" type="button" data-svconv="${esc(x.email)}">✓ ${n} a répondu : voir</button>`;
+  if (d.etat === "envoye") return `<span class="btn pr-done" aria-disabled="true">✓ Prix demandé à ${n}, en attente de sa réponse</span>`;
+  if (d.etat === "attente") return `<span class="btn pr-wait" aria-disabled="true">⏳ ${n} : demande prête, part dès que le script tourne</span>`;
+  return `<button class="btn gold" type="button" data-svask="${x.ri}:${cliRi}">Demander le prix à ${n}</button>`;
+}
 /* ---------- Bloc Priorité : le produit le plus avancé en haut, et ce qu'il faut faire maintenant ---------- */
 const ETAPES_P = ["Demande client", "Prix fournisseur", "Offre envoyée", "Précommande"];
 function avancement(id){
@@ -916,10 +933,7 @@ function avancement(id){
   const d0 = dem.find(d => !offres.some(o => o.ri === d.r.ri));
   const nomC = d => d.r.x ? d.r.x.o.nom : d.r.entreprise;
   if (d0 && !lp.length) action = {urg: 3, txt: `🔥 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> : il faut un prix fournisseur pour lui donner un tarif`,
-    btn: sups.length ? sups.slice(0, 4).map(x => { const n = esc(x.x ? x.x.o.nom : x.entreprise), ev = String(x.envoi || "");
-      if (/^envoy/i.test(ev)) return `<span class="btn pr-done" aria-disabled="true">✓ Prix demandé à ${n}</span>`;
-      if (/envoyer/i.test(ev)) return `<span class="btn pr-wait" aria-disabled="true">⏳ ${n} : demande prête, part dès que le script tourne</span>`;
-      return `<button class="btn gold" type="button" data-svask="${x.ri}:${d0.r.ri}">Demander le prix à ${n}</button>`; }).join("") : `<a class="btn gold" href="#produit/${esc(id)}">Voir les fournisseurs</a>`,
+    btn: sups.length ? sups.slice(0, 4).map(x => boutonDemande(x, d0.r.ri)).join("") : `<a class="btn gold" href="#produit/${esc(id)}">Voir les fournisseurs</a>`,
     btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`};
   else if (d0) { const o = offre(d0.r); action = {urg: 3, txt: `💶 <b>${esc(nomC(d0))}</b> veut <b>${esc(d0.q.txt)}</b> et tu as un prix (${eur(lp[0].v)} / ${esc(lp[0].l.unite || "")})${o ? ` · marge ${pct(o.marge)}` : ""} : envoie-lui ton offre`,
     btn: `<button class="btn primary" type="button" data-svoffre="${d0.r.ri}">Préparer l'offre</button>`, btn2: `<button class="btn" type="button" data-svconv="${esc(d0.r.email)}">Voir la conversation</button>`}; }
@@ -945,7 +959,7 @@ K.prioMount = function(){
   const el = document.querySelector(".prio"); if (!el || el.dataset.on) return; el.dataset.on = 1;
   el.addEventListener("click", e => {
     const t = e.target;
-    const ak = t.closest("[data-svask]"); if (ak){ e.preventDefault(); const [a, b] = ak.dataset.svask.split(":").map(Number); repondre(a, texteDemandeFournisseur(a, b)); return; }
+    const ak = t.closest("[data-svask]"); if (ak){ e.preventDefault(); const [a, b] = ak.dataset.svask.split(":").map(Number); const rr = (LIVE.reponses || []).find(x => x.ri === a); if (rr && etatDemande(rr.email).etat !== "libre"){ toast("Déjà demandé à ce contact : on ne renvoie pas le même mail."); return; } repondre(a, texteDemandeFournisseur(a, b)); return; }
     const of = t.closest("[data-svoffre]"); if (of){ e.preventDefault(); const ri = +of.dataset.svoffre; repondre(ri, texteOffre(ri)); return; }
     const cv = t.closest("[data-svconv]"); if (cv){ e.preventDefault(); convo(cv.dataset.svconv); return; }
   });
